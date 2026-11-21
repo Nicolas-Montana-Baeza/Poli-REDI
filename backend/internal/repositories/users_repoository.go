@@ -23,13 +23,8 @@ func GetOrCreateUserByEmail(email string, fullName string) (*models.LocalAuthUse
 	_, err = database.DB.ExecContext(
 		ctx,
 		`
-		INSERT INTO users (
-			email,
-			full_name,
-			is_admin,
-			is_blocked
-		)
-		VALUES ($1, $2, false, false)
+		INSERT INTO users (email, full_name)
+		VALUES ($1, $2)
 		ON CONFLICT (lower(email)) DO NOTHING;
 		`,
 		email,

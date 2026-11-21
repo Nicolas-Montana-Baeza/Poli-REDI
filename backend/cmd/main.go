@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"log"
@@ -8,6 +9,8 @@ import (
 	"path/filepath"
 	"runtime"
 
+	"poli-redi-api/internal/adminbridge"
+	"poli-redi-api/internal/appscope"
 	"poli-redi-api/internal/businessclock"
 	"poli-redi-api/internal/database"
 	"poli-redi-api/internal/routes"
@@ -29,6 +32,38 @@ func main() {
 
 	defer database.Close()
 
+	// SEC-006: MVP3 y FULL solo pueden registrar mutaciones
+	// administrativas mediante el bridge aislado.
+	secureAdminRoutes := appscope.HasMVP3()
+	var secureAdminBridge *adminbridge.Bridge
+
+	if secureAdminRoutes {
+		bridge, err := newSEC006BridgeFromEnv(os.Getenv)
+		if err != nil || bridge == nil {
+			log.Fatal("SEC006 startup: bridge no configurado")
+		}
+
+		if err := database.CheckSEC006BridgeStartup(
+			context.Background(), database.DB,
+		); err != nil {
+			log.Fatal(sec005StartupErrorMessage(
+				"sec006-bridge-readiness", err,
+			))
+		}
+
+		secureAdminBridge = bridge
+	} else {
+		// Mantener el comportamiento conservador original
+		// para MVP1 y MVP2.
+		if err := database.CheckSEC006AdminStartup(
+			context.Background(), database.DB,
+		); err != nil {
+			log.Fatal(sec005StartupErrorMessage(
+				"sec006-admin-legacy-guard", err,
+			))
+		}
+	}
+
 	app := sec005NewApp()
 
 	app.Use(cors.New(cors.Config{
@@ -37,7 +72,13 @@ func main() {
 		AllowHeaders: "Origin, Content-Type, Accept, Authorization, X-Dev-Auth-Email, X-Dev-Auth-Name, X-Dev-Reset-Rut, x-dev-auth-email, x-dev-auth-name, x-dev-reset-rut",
 	}))
 
-	routes.RegisterRoutes(app)
+	if secureAdminRoutes {
+		routes.RegisterRoutesWithSEC006Bridge(
+			app, secureAdminBridge,
+		)
+	} else {
+		routes.RegisterRoutes(app)
+	}
 
 	port := os.Getenv("PORT")
 

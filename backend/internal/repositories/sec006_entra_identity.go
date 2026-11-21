@@ -133,12 +133,10 @@ func ResolveEntraUser(
 		INSERT INTO users (
 			email,
 			full_name,
-			is_admin,
-			is_blocked,
 			tenant_id,
 			entra_oid
 		)
-		VALUES ($1, $2, false, false, $3, $4)
+		VALUES ($1, $2, $3, $4)
 		ON CONFLICT DO NOTHING
 		RETURNING id
 	`, email, fullName, tenantID, oid).Scan(&createdID)

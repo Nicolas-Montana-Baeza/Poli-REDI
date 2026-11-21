@@ -24,7 +24,33 @@ func RegisterRoutes(app *fiber.App) {
 	registerRoutes(app, middleware.RequireAuth())
 }
 
+func RegisterRoutesWithSEC006Bridge(
+	app *fiber.App,
+	bridge handlers.SEC006AdminBridge,
+) {
+	registerRoutesWithSEC006Bridge(
+		app, middleware.RequireAuth(), bridge,
+	)
+}
+
+func registerRoutesWithSEC006Bridge(
+	app *fiber.App,
+	authMiddleware fiber.Handler,
+	bridge handlers.SEC006AdminBridge,
+) {
+	registerRoutesCore(app, authMiddleware, bridge, true)
+}
+
 func registerRoutes(app *fiber.App, authMiddleware fiber.Handler) {
+	registerRoutesCore(app, authMiddleware, nil, false)
+}
+
+func registerRoutesCore(
+	app *fiber.App,
+	authMiddleware fiber.Handler,
+	bridge handlers.SEC006AdminBridge,
+	secureBridge bool,
+) {
 	app.Get("/", handlers.GetRoot)
 
 	app.Get("/favicon.ico", func(c *fiber.Ctx) error {
@@ -263,9 +289,18 @@ func registerRoutes(app *fiber.App, authMiddleware fiber.Handler) {
 	// porque representa un superset funcional.
 
 	if appscope.HasMVP3() {
-		protected.Patch("/admin/users/:id/access", middleware.RequireAdmin(), handlers.PatchAdminUserAccess)
+		// El registro seguro nunca vuelve al handler heredado,
+		// incluso si bridge es nil (el handler responde 503).
+		if secureBridge {
+			registerSEC006AdminMutationRoutes(protected, bridge)
+		} else {
+			// Compatibilidad temporal con el arranque antiguo,
+			// que sigue protegido por CheckSEC006AdminStartup.
+			protected.Patch("/admin/users/:id/access", middleware.RequireAdmin(), handlers.PatchAdminUserAccess)
+			protected.Patch("/admin/users/:id/role", middleware.RequireAdmin(), handlers.PatchAdminUserRole)
+		}
+
 		protected.Get("/admin/users/:id/access-history", middleware.RequireAdmin(), handlers.GetAdminUserAccessHistory)
-		protected.Patch("/admin/users/:id/role", middleware.RequireAdmin(), handlers.PatchAdminUserRole)
 		protected.Get("/admin/users/:id/role-history", middleware.RequireAdmin(), handlers.GetAdminUserRoleHistory)
 
 		protected.Get(
