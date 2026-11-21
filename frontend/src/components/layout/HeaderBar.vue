@@ -42,9 +42,9 @@ onMounted(() => {
       <!-- Greeting -->
       <div class="greeting">
 
-        <h1>
+        <p class="greeting-title">
           Hola, {{ firstName }}
-        </h1>
+        </p>
 
         <p>
           ¿Qué instalación deseas reservar hoy?
@@ -116,7 +116,7 @@ onMounted(() => {
   min-width: 0;
 }
 
-.greeting h1 {
+.greeting .greeting-title {
   margin: 0;
 
   font-size: 19px;
@@ -159,7 +159,7 @@ onMounted(() => {
     gap: 10px;
   }
 
-  .greeting h1 {
+  .greeting .greeting-title {
     font-size: 18px;
   }
 

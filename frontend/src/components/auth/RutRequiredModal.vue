@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { nextTick, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { IdCard } from 'lucide-vue-next'
 
@@ -21,6 +21,42 @@ const router = useRouter()
 const rutValue = ref('')
 const rutError = ref('')
 const saving = ref(false)
+const dialogRef = ref(null)
+const rutInputRef = ref(null)
+let previousFocus = null
+
+const trapTab = (event) => {
+  const dialog = dialogRef.value
+  if (!dialog) return
+
+  const controls = Array.from(
+    dialog.querySelectorAll(
+      'input:not([disabled]), button:not([disabled]), ' +
+      'a[href], [tabindex]:not([tabindex="-1"])'
+    )
+  )
+
+  if (controls.length === 0) {
+    event.preventDefault()
+    dialog.focus()
+    return
+  }
+
+  const first = controls[0]
+  const last = controls[controls.length - 1]
+  const active = document.activeElement
+
+  if (!dialog.contains(active)) {
+    event.preventDefault()
+    first.focus()
+  } else if (event.shiftKey && active === first) {
+    event.preventDefault()
+    last.focus()
+  } else if (!event.shiftKey && active === last) {
+    event.preventDefault()
+    first.focus()
+  }
+}
 
 const handleRutInput = () => {
   rutValue.value = formatRutInput(rutValue.value)
@@ -70,12 +106,25 @@ const handleLogout = async () => {
 
 watch(
   () => props.visible,
-  (visible) => {
+  async (visible) => {
     if (visible) {
+      previousFocus = document.activeElement
       rutValue.value = formatRutInput(authStore.user?.rut || rutValue.value)
       rutError.value = ''
+
+      await nextTick()
+      if (props.visible) rutInputRef.value?.focus()
+    } else if (previousFocus) {
+      await nextTick()
+
+      if (previousFocus.isConnected) {
+        previousFocus.focus()
+      }
+
+      previousFocus = null
     }
-  }
+  },
+  { immediate: true }
 )
 </script>
 
@@ -86,7 +135,10 @@ watch(
       class="rut-overlay"
     >
       <section
+        ref="dialogRef"
         class="rut-modal"
+        tabindex="-1"
+        @keydown.tab="trapTab"
         role="dialog"
         aria-modal="true"
         aria-labelledby="rut-required-title"
@@ -115,6 +167,9 @@ watch(
 
           <input
             id="requiredRut"
+            ref="rutInputRef"
+            :aria-invalid="Boolean(rutError)"
+            :aria-describedby="rutError ? 'rut-required-error' : undefined"
             v-model="rutValue"
             type="text"
             inputmode="text"
@@ -126,7 +181,9 @@ watch(
 
           <p
             v-if="rutError"
+            id="rut-required-error"
             class="rut-error"
+            role="alert"
           >
             {{ rutError }}
           </p>

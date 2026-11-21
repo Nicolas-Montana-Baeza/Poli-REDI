@@ -31,6 +31,7 @@ const emit = defineEmits([
         <button
           class="toolbar-button icon-button"
           type="button"
+          aria-label="Día anterior"
           @click="$emit('prev-day')"
         >
           <ChevronLeft :size="18" />
@@ -49,6 +50,7 @@ const emit = defineEmits([
         <button
           class="toolbar-button icon-button"
           type="button"
+          aria-label="Día siguiente"
           @click="$emit('next-day')"
         >
           <ChevronRight :size="18" />

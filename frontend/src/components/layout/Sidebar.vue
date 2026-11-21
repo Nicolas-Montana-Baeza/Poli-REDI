@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import SidebarItem from './SidebarItem.vue'
 import { useAuthStore } from '@/stores/auth'
@@ -22,6 +22,8 @@ import { mvpFeatures } from '@/config/appScope'
 
 /* STATE */
 const isOpen = ref(false)
+const menuButton = ref(null)
+const closeButton = ref(null)
 
 const route = useRoute()
 const authStore = useAuthStore()
@@ -35,13 +37,21 @@ watch(
 )
 
 /* TOGGLE */
-const toggleSidebar = () => {
-  isOpen.value = !isOpen.value
+const toggleSidebar = async () => {
+  if (isOpen.value) {
+    closeSidebar()
+    return
+  }
+
+  isOpen.value = true
+  await nextTick()
+  closeButton.value?.focus()
 }
 
 /* CLOSE */
 const closeSidebar = () => {
   isOpen.value = false
+  menuButton.value?.focus()
 }
 
 /* MENU */
@@ -181,9 +191,12 @@ if (mvpFeatures.groupReservations) {
 
   <!-- HAMBURGER -->
   <button
+    ref="menuButton"
     class="hamburger"
     type="button"
-    aria-label="Abrir menu"
+    aria-label="Abrir menú"
+    aria-controls="poliredi-main-sidebar"
+    :aria-expanded="isOpen"
     @click="toggleSidebar"
   >
     <Menu :size="23" />
@@ -199,7 +212,10 @@ if (mvpFeatures.groupReservations) {
 
   <Teleport to="body">
     <aside
+      v-if="isOpen"
+      id="poliredi-main-sidebar"
       class="sidebar"
+      @keydown.esc.stop="closeSidebar"
       :class="{ open: isOpen }"
     >
 
@@ -215,9 +231,9 @@ if (mvpFeatures.groupReservations) {
 
         <div class="logo-text">
 
-          <h1>
+          <span class="logo-heading">
             POLI REDI
-          </h1>
+          </span>
 
           <span>
             Sistema de Reservas
@@ -229,6 +245,7 @@ if (mvpFeatures.groupReservations) {
 
       <!-- CLOSE -->
       <button
+        ref="closeButton"
         class="close-btn"
         type="button"
         aria-label="Cerrar menu"
@@ -389,7 +406,7 @@ if (mvpFeatures.groupReservations) {
   box-shadow: none;
 }
 
-.logo-text h1 {
+.logo-text .logo-heading {
   margin: 0;
 
   font-size: 17px;
@@ -487,4 +504,8 @@ if (mvpFeatures.groupReservations) {
     left: -290px;
   }
 }
+.logo-heading {
+  display: block;
+}
+
 </style>

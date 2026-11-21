@@ -790,6 +790,7 @@ const handleClose = () => {
             <div
               v-if="errorMessage"
               class="form-error"
+              role="alert"
             >
               {{ errorMessage }}
             </div>

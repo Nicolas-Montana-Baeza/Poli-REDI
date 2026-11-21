@@ -317,7 +317,7 @@ onBeforeUnmount(() => {
   top: 52px;
   right: 0;
 
-  width: 340px;
+  width: min(340px, calc(100vw - 24px));
   max-height: 420px;
 
   overflow-y: auto;
@@ -476,4 +476,16 @@ onBeforeUnmount(() => {
     right: -40px;
   }
 }
+@media (max-width: 520px) {
+  .dropdown {
+    position: fixed;
+    top: calc(var(--header-height) + 8px);
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: none;
+    max-height: calc(100dvh - var(--header-height) - 24px);
+  }
+}
+
 </style>
