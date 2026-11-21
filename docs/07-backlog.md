@@ -4147,3 +4147,12 @@ una base nueva mediante el instalador de desarrollo.
 - `database/postgres/migrations/`
 - `docs/03-base-de-datos.md`
 - `docs/10-guia-redeploy.md`
+
+### SEC-006 — Cierre de validación MVP4
+
+- Validación técnica: completada en PG16 y PG17.
+- Migraciones 0016–0025: verificadas en entornos efímeros.
+- `apply` público: deshabilitado.
+- Despliegue persistente: no autorizado.
+- Pendiente: coordinación segura entre bases del clúster.
+- Evidencia: `docs/mvp4/sec006-sql-draft/SEC006_VALIDATION_CLOSURE.md`.
