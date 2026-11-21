@@ -3543,11 +3543,11 @@ Prioridad: P1
 Labels: `backend`, `security`, `errors`, `observability`, `codex-ready`, `mvp1`
 Estado registrado previamente (historico): Ready for Codex
 
-**Estado vigente (2026-10-27):** Pendiente; riesgo de exposicion de errores internos.
+**Estado vigente (2026-11-21):** CERRADO TECNICAMENTE en el alcance documentado en `docs/mvp4/01-sec005-respuestas-http.md`. No equivale a certificacion global de todos los endpoints.
 
 **Evidencia vigente:** Se identifico propagacion de mensajes tecnicos en respuestas HTTP.
 
-**Seguimiento:** Sanitizar errores publicos y ampliar pruebas.
+**Seguimiento:** Conservar las pruebas existentes; la cobertura adicional de endpoints y las pruebas institucionales reales de Entra ID siguen sujetas a los limites de la evidencia documentada.
 
 ### Contexto
 
@@ -3583,6 +3583,19 @@ Separar diagnostico interno de mensajes publicos, conservando respuestas utiles 
 - `backend/internal/handlers/resources_handlers.go`
 - `backend/internal/handlers/workshops_handlers.go`
 - `backend/internal/handlers/users_handlers.go`
+
+
+### Cierre técnico consolidado — 2026-11-21
+
+- Evidencia principal:
+  `docs/mvp4/01-sec005-respuestas-http.md`.
+- Sanitización HTTP y clasificación de errores:
+  técnicamente validadas en el alcance documentado.
+- Suite completa Go y `go vet ./...`: PASS.
+- Compilación frontend: PASS.
+- Los criterios históricos sin evidencia de cobertura
+  global permanecen sin marcar.
+- No implica despliegue productivo autorizado.
 
 ## SEC-006 - Vincular identidad Entra mediante tenant y OID
 
