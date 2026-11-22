@@ -57,8 +57,7 @@ export function getSafeRedirectPath(value) {
 }
 
 export function isDevAuthEnabled() {
-  return !usesOnlineAuth() ||
-    import.meta.env.DEV ||
+  return import.meta.env.DEV === true &&
     import.meta.env.VITE_DEV_AUTH_ENABLED === 'true'
 }
 
