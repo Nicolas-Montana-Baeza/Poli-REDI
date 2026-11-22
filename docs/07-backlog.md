@@ -1080,13 +1080,13 @@ Hacer que el layout compartido sea estable, operable y coherente en todas las pa
 
 ### Criterios de aceptacion
 
-- [ ] No hay superposiciones en 320, 360, 611, 768 y 1440 px.
-- [ ] La campana y el menu de usuario siempre permanecen visibles y utilizables.
-- [ ] El dropdown de notificaciones no sale del viewport.
-- [ ] No existen acciones visibles sin efecto dentro del header.
-- [ ] El sidebar cerrado no expone enlaces en el orden de tabulacion.
-- [ ] Cada pantalla tiene un unico encabezado principal anunciado como `h1`.
-- [ ] `npm run build` pasa.
+- [x] No hay superposiciones en 320, 360, 611, 768 y 1440 px.
+- [x] La campana y el menu de usuario siempre permanecen visibles y utilizables.
+- [x] El dropdown de notificaciones no sale del viewport.
+- [x] No existen acciones visibles sin efecto dentro del header.
+- [x] El sidebar cerrado no expone enlaces en el orden de tabulacion.
+- [x] Cada pantalla tiene un unico encabezado principal anunciado como `h1`.
+- [x] `npm run build` pasa.
 
 ### Archivos relevantes
 
@@ -1094,6 +1094,18 @@ Hacer que el layout compartido sea estable, operable y coherente en todas las pa
 - `frontend/src/components/layout/NotificationBell.vue`
 - `frontend/src/components/layout/Sidebar.vue`
 - `frontend/src/components/layout/AppLayout.vue`
+
+### Cierre de validacion - 2026-11-22
+
+**Estado: VALIDADO para MVP4.**
+
+- Verificacion manual confirmada por el responsable.
+- Pruebas unitarias frontend: 43/43 PASS.
+- Pruebas de componentes: 73/73 PASS.
+- Build de produccion: PASS.
+- Responsive validado a 320, 360, 611, 768 y 1440 px.
+- Navegacion, encabezado y controles visuales revisados.
+- Alcance: validacion funcional del prototipo; no representa auditoria formal WCAG ni certificacion productiva.
 
 ## BACK-022 - Completar accesibilidad de modales y calendario
 
@@ -1127,13 +1139,13 @@ Permitir completar el flujo critico de reserva y detalle con teclado y lectores 
 
 ### Criterios de aceptacion
 
-- [ ] El foco entra al modal, no escapa con Tab y vuelve al control de origen al cerrar.
-- [ ] Escape cierra los modales cuando no hay una operacion en curso.
-- [ ] Fecha, hora, duracion y actividad tienen nombre accesible.
-- [ ] Los botones iconicos del calendario anuncian su accion.
-- [ ] Se puede iniciar una reserva sin depender exclusivamente del mouse.
-- [ ] Los errores son anunciados y permanecen visibles.
-- [ ] `npm run build` pasa.
+- [x] El foco entra al modal, no escapa con Tab y vuelve al control de origen al cerrar.
+- [x] Escape cierra los modales cuando no hay una operacion en curso.
+- [x] Fecha, hora, duracion y actividad tienen nombre accesible.
+- [x] Los botones iconicos del calendario anuncian su accion.
+- [x] Se puede iniciar una reserva sin depender exclusivamente del mouse.
+- [x] Los errores son anunciados y permanecen visibles.
+- [x] `npm run build` pasa.
 
 ### Archivos relevantes
 
@@ -1141,6 +1153,18 @@ Permitir completar el flujo critico de reserva y detalle con teclado y lectores 
 - `frontend/src/components/forms/DateTimePicker.vue`
 - `frontend/src/components/availability/CalendarToolbar.vue`
 - `frontend/src/components/availability/ResourceTimeline.vue`
+
+### Cierre de validacion - 2026-11-22
+
+**Estado: VALIDADO para MVP4.**
+
+- Verificacion manual confirmada por el responsable.
+- Pruebas unitarias frontend: 43/43 PASS.
+- Pruebas de componentes: 73/73 PASS.
+- Build de produccion: PASS.
+- Navegacion por teclado, Escape y gestion del foco validadas manualmente.
+- Etiquetas y errores accesibles revisados.
+- Alcance: validacion funcional del prototipo; no representa auditoria formal WCAG ni certificacion productiva.
 
 ## BACK-023 - Estabilizar navegacion y carga de sesion
 
