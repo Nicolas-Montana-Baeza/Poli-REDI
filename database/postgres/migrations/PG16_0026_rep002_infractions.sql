@@ -80,7 +80,7 @@ BEGIN
     WHERE id = NEW.actor_user_id
       AND is_admin = true
       AND is_blocked = false
-    FOR SHARE;
+    ;
 
     IF NOT FOUND THEN
         RAISE EXCEPTION 'REP002: administrador no autorizado'
@@ -94,7 +94,7 @@ BEGIN
         FROM public.reservations
         WHERE id = NEW.reservation_id
           AND user_id = NEW.target_user_id
-        FOR SHARE;
+        ;
 
         IF NOT FOUND THEN
             RAISE EXCEPTION 'REP002: reserva incompatible'
