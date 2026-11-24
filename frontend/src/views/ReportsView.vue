@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { BarChart3, Clock, LayoutGrid } from 'lucide-vue-next'
 
 import SkeletonLoader from '@/components/ui/SkeletonLoader.vue'
+import InfractionsPanel from '@/components/reports/InfractionsPanel.vue'
 import { useResourcesStore } from '@/stores/resources'
 import { useReservationsStore } from '@/stores/reservations'
 import {
@@ -268,6 +269,7 @@ const stats = computed(() => [
 
     </section>
 
+      <InfractionsPanel />
   </main>
 </template>
 
