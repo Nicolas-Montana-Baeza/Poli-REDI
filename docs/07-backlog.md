@@ -4193,3 +4193,17 @@ una base nueva mediante el instalador de desarrollo.
 - Despliegue persistente: no autorizado.
 - Pendiente: coordinación segura entre bases del clúster.
 - Evidencia: `docs/mvp4/sec006-sql-draft/SEC006_VALIDATION_CLOSURE.md`.
+
+### REP-002 — Hallazgo de revocación concurrente (24-11-2026)
+
+Se reprodujo un registro de infracción posterior al bloqueo confirmado
+de un administrador, causado por lecturas de autorización sobre un
+snapshot `SERIALIZABLE` sin bloqueo de fila.
+
+La migración aditiva `PG16_0028` y la prueba de regresión quedaron
+registradas en `e3b8458`, con resultado PASS en PostgreSQL efímero.
+
+**Pendiente:** repetir el E2E con 28 migraciones y revisar privilegios
+efectivos antes de cerrar REP-002. El despliegue sigue deshabilitado.
+
+**Informe técnico:** [Hallazgo REP-002: revocación concurrente](./rep002-hallazgo-concurrencia-revocacion.md).

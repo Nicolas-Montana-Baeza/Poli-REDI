@@ -1,0 +1,123 @@
+# REP-002 — Hallazgo de concurrencia en revocación administrativa
+
+**Fecha de validación:** 24-11-2026
+**Proyecto:** Poli-REDI MVP4
+**Clasificación:** Seguridad / autorización / concurrencia
+**Estado:** Mitigación implementada y regresión específica aprobada. Validación E2E posterior a la corrección pendiente.
+
+## 1. Resumen del hallazgo
+
+Durante la validación de REP-002 se identificó que una transacción
+`SERIALIZABLE` podía registrar una infracción aunque otra transacción
+hubiera bloqueado previamente al administrador y confirmado el cambio.
+
+La comprobación de `users.is_admin` e `users.is_blocked` se ejecutaba
+mediante consultas sin bloqueo de fila, utilizando el snapshot de la
+transacción que registraba la infracción.
+
+## 2. Reproducción confirmada
+
+Entorno: PostgreSQL 16 efímero, sin acceso a la base persistente.
+
+Secuencia:
+
+1. La transacción A inició en aislamiento `SERIALIZABLE`.
+2. A fijó su snapshot cuando el actor era administrador no bloqueado.
+3. La transacción B estableció `users.is_blocked = true`.
+4. B confirmó exitosamente la revocación.
+5. A invocó `rep002_create_infraction_snapshot`.
+6. La inserción se confirmó pese a la revocación anterior.
+
+**Resultado previo:** `RIESGO REPRODUCIDO`.
+
+## 3. Causa técnica
+
+El aislamiento `SERIALIZABLE` no garantiza que cada lectura observe
+el último estado confirmado de un usuario cuando la transacción ya
+dispone de un snapshot anterior.
+
+Las comprobaciones de autorización en `PG16_0026` y `PG16_0027`
+consultaban al actor sin bloquear su fila.
+
+Esto permitía una ejecución equivalente a un orden serial donde
+la autorización se evaluaba antes de la revocación, aunque la
+infracción se confirmase posteriormente.
+
+## 4. Impacto
+
+Posibilidad de registrar infracciones administrativas después de
+que el bloqueo de un administrador hubiera sido confirmado.
+
+Se verificó el riesgo en una instancia efímera de pruebas; no se
+afirma que haya ocurrido en el entorno operativo.
+
+## 5. Mitigación implementada
+
+Migración aditiva:
+
+`database/postgres/migrations/PG16_0028_rep002_actor_concurrency_guard.sql`
+
+La migración incorpora:
+
+- Rol `poliredi_rep002_actor_lock`, sin LOGIN.
+- Función de autorización con `SECURITY DEFINER`.
+- Consulta `SELECT ... FOR SHARE` sobre la fila del actor.
+- Trigger `BEFORE INSERT` de `user_infractions`.
+- Permisos delimitados para ejecutar el bloqueo, sin conceder
+  modificación de `is_admin` ni `is_blocked`.
+
+El bloqueo establece una coordinación transaccional con las
+actualizaciones concurrentes del actor.
+
+No se modificaron retrospectivamente las migraciones 0026 y 0027.
+
+## 6. Evidencia de validación
+
+Prueba de regresión:
+
+`backend/internal/adminexecutor/rep002_concurrent_revocation_integration_test.go`
+
+Secuencia verificada:
+
+1. A fija su snapshot.
+2. B bloquea al administrador y confirma.
+3. A intenta registrar la infracción.
+4. PostgreSQL rechaza la operación.
+5. No queda registrada una infracción del actor.
+
+Resultado:
+
+`REP002: CONCURRENCIA CORREGIDA PASS`
+
+También se verificó la aplicación de las 28 migraciones con el seed
+MVP1 sobre PostgreSQL 16 efímero.
+
+**Commit de corrección:** `e3b8458`.
+
+## 7. Validaciones anteriores y pendientes
+
+El E2E `API → OBO simulado → HTTPS → JWT → PostgreSQL` aprobó
+antes de la corrección, con las migraciones 0001–0027.
+
+**Commit de E2E anterior:** `7f31196`.
+
+Pendiente para cierre de REP-002:
+
+- Repetir el E2E utilizando las migraciones 0001–0028.
+- Verificar los privilegios efectivos del nuevo rol y función.
+- Confirmar que la regresión se mantiene en ese entorno integrado.
+- Registrar las limitaciones: OBO simulado, sin certificación de
+  intercambio delegado contra Microsoft Entra real.
+
+La regresión aprobada demuestra la corrección del escenario
+reproducido, no la ausencia de todas las carreras posibles.
+
+## 8. Restricciones de despliegue
+
+REP-002 permanece deshabilitado por defecto.
+
+No se autorizó aplicar la migración sobre PostgreSQL persistente,
+habilitar las rutas administrativas públicas ni publicar el frontend.
+
+La autorización operativa y el cierre del ticket requieren las
+validaciones pendientes.
