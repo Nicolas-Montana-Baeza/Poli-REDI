@@ -2874,7 +2874,7 @@ Mostrar reportes iniciales desde vistas SQL.
 
 - [x] Reporte uso de recursos.
 - [x] Reporte horas punta.
-- [ ] Reporte infracciones por usuario.
+- [x] Reporte infracciones por usuario.
 - [x] Estados de carga/error.
 - [x] Acceso restringido a admin.
 
@@ -2883,6 +2883,45 @@ Mostrar reportes iniciales desde vistas SQL.
 - `ReportsView.vue` ya no muestra `Proximamente...`.
 - Muestra reservas activas, horas reservadas, recursos con uso, uso por recurso, estados y horas punta.
 - Queda pendiente conectar infracciones y, si corresponde, vistas SQL analiticas dedicadas.
+
+### Cierre de implementación local — 24-11-2026
+
+<!-- REP001-LOCAL-CLOSURE-20261124 -->
+
+**Estado actualizado:** implementación funcional local
+completada, con 5/5 criterios de aceptación satisfechos.
+
+**Evidencia:**
+
+- `ReportsView.vue` presenta indicadores de reservas,
+  uso de recursos, estados y horas punta.
+- `InfractionsPanel.vue` está integrado en la vista
+  Reportes y permite consultar el historial de
+  infracciones de un usuario.
+- REP-002 proporciona el registro y la consulta
+  administrativa de infracciones mediante el backend.
+- Las pruebas locales de REP-002, su integración
+  HTTP/JWT/PostgreSQL y la regresión frontend
+  fueron aprobadas.
+- La revisión visual y funcional manual fue
+  confirmada por el usuario.
+- Commit `edb48c4`: servicio y endpoints privados
+  de REP-002 incorporados al control de versiones.
+
+**Alcance:** el criterio de infracciones se cumple
+mediante historial por usuario. No se certifica
+un reporte agregado institucional ni una exportación,
+que no forman parte de los cinco criterios listados.
+
+**Restricciones operativas:**
+
+- REP-002 permanece deshabilitado por defecto.
+- OAuth OBO real continúa pendiente de validación.
+- No existe autorización de despliegue operativo.
+- El cierre local no certifica producción.
+
+Los estados históricos de esta sección se conservan
+por trazabilidad.
 
 ## REP-003 - Corregir semantica y precision de indicadores
 
