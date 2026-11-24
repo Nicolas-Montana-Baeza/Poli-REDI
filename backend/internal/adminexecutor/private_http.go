@@ -159,6 +159,11 @@ func (h *privateHTTPHandler) ServeHTTP(
 	w.Header().Set("Cache-Control", "no-store")
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 
+	if strings.HasSuffix(r.URL.Path, "/infractions") {
+		h.serveREP002(w, r)
+		return
+	}
+
 	if r.Method != http.MethodPatch {
 		privateHTTPError(w, http.StatusMethodNotAllowed)
 		return
