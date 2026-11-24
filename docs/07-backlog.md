@@ -4211,3 +4211,14 @@ HTTPS → JWT → PostgreSQL PASS.
 despliegue. REP-002 permanece deshabilitado.
 
 **Informe técnico:** [Hallazgo REP-002: revocación concurrente](./rep002-hallazgo-concurrencia-revocacion.md).
+
+### REP-002 — Regresión frontend (24-11-2026)
+
+<!-- REP002-FRONTEND-REGRESSION-20261124 -->
+
+Regresión global aprobada: 43 pruebas Node.js y 95 pruebas
+Vue/Vitest (138/138 PASS). Build Vite aislado PASS.
+
+No se modificó el frontend publicado. La interfaz REP-002
+permanece deshabilitada. Pendientes: validación visual aislada,
+OBO real y autorización de despliegue.

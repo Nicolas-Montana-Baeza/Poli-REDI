@@ -128,3 +128,25 @@ habilitar las rutas administrativas públicas ni publicar el frontend.
 
 La autorización operativa y el cierre del ticket requieren las
 validaciones pendientes.
+
+## 9. Regresión global frontend — 24-11-2026
+
+<!-- REP002-FRONTEND-REGRESSION-20261124 -->
+
+Validación ejecutada en la rama `feature/mvp4`:
+
+- Node.js (`node --test`): 43/43 pruebas aprobadas.
+- Vue/Vitest (`happy-dom`): 95/95 pruebas aprobadas.
+- Total frontend: 138/138 pruebas aprobadas.
+- Vite 8.3.4: compilación aislada aprobada.
+- Compilación realizada con `VITE_REP002_ADMIN_UI_ENABLED=false`.
+- El directorio `dist` operativo no fue sobrescrito.
+
+La suite fue separada por ejecutor: Node.js para pruebas
+nativas y Vitest con DOM simulado para componentes Vue.
+
+Resultado: no se detectaron regresiones en las pruebas
+automatizadas ejecutadas.
+
+Pendientes: prueba visual manual del panel con API simulada,
+OBO real y autorización de despliegue.
