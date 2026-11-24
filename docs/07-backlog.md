@@ -4222,3 +4222,13 @@ Vue/Vitest (138/138 PASS). Build Vite aislado PASS.
 No se modificó el frontend publicado. La interfaz REP-002
 permanece deshabilitada. Pendientes: validación visual aislada,
 OBO real y autorización de despliegue.
+
+### REP-002 — Validación visual
+
+<!-- REP002-VISUAL-IDENTITY-APPROVED -->
+
+Identidad visual aprobada utilizando `ReportsView.vue` y los
+estilos originales de Poli-REDI, con API simulada.
+
+Pendiente: validación manual funcional, accesibilidad y
+responsive. El despliegue continúa deshabilitado.

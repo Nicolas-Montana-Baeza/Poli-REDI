@@ -150,3 +150,30 @@ automatizadas ejecutadas.
 
 Pendientes: prueba visual manual del panel con API simulada,
 OBO real y autorización de despliegue.
+
+## 10. Validación visual de identidad Poli-REDI
+
+<!-- REP002-VISUAL-IDENTITY-APPROVED -->
+
+La primera demostración del panel utilizaba una maqueta genérica
+que no respetaba la identidad visual de Poli-REDI.
+
+Se corrigió la demostración temporal para reutilizar:
+
+- La vista original `ReportsView.vue`.
+- La hoja global de estilos `src/style.css`.
+- Los componentes y estilos propios del proyecto.
+- Los stores Vue/Pinia con datos simulados.
+
+**Resultado:** identidad visual aprobada mediante revisión
+del usuario.
+
+**Alcance:** demostración local aislada. No incluye el layout
+global completo ni conexiones al backend operativo.
+
+**Pendientes:** verificar manualmente las operaciones del panel,
+los estados de error, la navegación por teclado y las vistas
+responsivas.
+
+La demostración no acredita OAuth OBO real ni autoriza
+el despliegue de REP-002.
