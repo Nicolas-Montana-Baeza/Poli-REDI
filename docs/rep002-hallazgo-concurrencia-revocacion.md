@@ -3,7 +3,7 @@
 **Fecha de validación:** 24-11-2026
 **Proyecto:** Poli-REDI MVP4
 **Clasificación:** Seguridad / autorización / concurrencia
-**Estado:** Mitigación implementada y regresión específica aprobada. Validación E2E posterior a la corrección pendiente.
+**Estado:** Mitigación implementada. Regresión de concurrencia y E2E con 28 migraciones aprobados en PostgreSQL efímero.
 
 ## 1. Resumen del hallazgo
 
@@ -101,13 +101,20 @@ antes de la corrección, con las migraciones 0001–0027.
 
 **Commit de E2E anterior:** `7f31196`.
 
-Pendiente para cierre de REP-002:
+Validaciones completadas:
 
-- Repetir el E2E utilizando las migraciones 0001–0028.
-- Verificar los privilegios efectivos del nuevo rol y función.
-- Confirmar que la regresión se mantiene en ese entorno integrado.
-- Registrar las limitaciones: OBO simulado, sin certificación de
-  intercambio delegado contra Microsoft Entra real.
+- Cadena PostgreSQL 16: migraciones 0001–0028 y seed MVP1, PASS.
+- Privilegios efectivos del rol de bloqueo, función y trigger, PASS.
+- Regresión de revocación concurrente, PASS.
+- E2E API → OBO simulado → HTTPS → JWT → PostgreSQL, PASS.
+- Creación, consulta y rechazo de solicitudes inválidas, PASS.
+
+Limitaciones y pendientes:
+
+- El intercambio OAuth OBO fue simulado, no ejecutado contra Microsoft Entra.
+- Falta la validación manual del panel administrativo habilitado
+  únicamente en un entorno aislado.
+- No existe autorización para desplegar ni habilitar REP-002.
 
 La regresión aprobada demuestra la corrección del escenario
 reproducido, no la ausencia de todas las carreras posibles.

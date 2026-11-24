@@ -4203,7 +4203,11 @@ snapshot `SERIALIZABLE` sin bloqueo de fila.
 La migración aditiva `PG16_0028` y la prueba de regresión quedaron
 registradas en `e3b8458`, con resultado PASS en PostgreSQL efímero.
 
-**Pendiente:** repetir el E2E con 28 migraciones y revisar privilegios
-efectivos antes de cerrar REP-002. El despliegue sigue deshabilitado.
+**Validación técnica:** 28/28 migraciones PASS; privilegios del nuevo
+rol y trigger PASS; regresión concurrente PASS; E2E API → OBO simulado →
+HTTPS → JWT → PostgreSQL PASS.
+
+**Pendiente:** validación manual del panel, OBO real y autorización de
+despliegue. REP-002 permanece deshabilitado.
 
 **Informe técnico:** [Hallazgo REP-002: revocación concurrente](./rep002-hallazgo-concurrencia-revocacion.md).
