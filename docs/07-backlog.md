@@ -4232,3 +4232,23 @@ estilos originales de Poli-REDI, con API simulada.
 
 Pendiente: validación manual funcional, accesibilidad y
 responsive. El despliegue continúa deshabilitado.
+
+### REP-002 — Cierre de validación técnica local
+
+<!-- REP002-LOCAL-VALIDATION-COMPLETE -->
+
+**Estado: validación local completada.**
+
+- Integración backend y PostgreSQL: PASS.
+- Concurrencia y privilegios: PASS.
+- E2E con JWT y OBO simulado: PASS.
+- Frontend: 138/138 PASS.
+- Build aislado: PASS.
+- Identidad visual y pruebas funcionales manuales: PASS.
+
+La validación manual fue confirmada por el usuario.
+
+Pendientes operativos independientes: OBO real,
+autorización de despliegue y activación controlada.
+
+**No habilitar REP-002 en producción todavía.**

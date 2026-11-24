@@ -177,3 +177,44 @@ responsivas.
 
 La demostración no acredita OAuth OBO real ni autoriza
 el despliegue de REP-002.
+
+## 11. Cierre de validación local — 24-11-2026
+
+<!-- REP002-LOCAL-VALIDATION-COMPLETE -->
+
+El usuario confirmó la aprobación de las pruebas manuales
+realizadas sobre la demostración aislada de REP-002.
+
+**Comprobaciones aprobadas:**
+
+- Consulta del historial de infracciones.
+- Registro administrativo con confirmación previa.
+- Actualización del historial tras el registro.
+- Mensajes de autorización denegada (403).
+- Mensajes de servicio no disponible (503).
+- Navegación mediante teclado.
+- Presentación responsive a 360, 768 y 1440 píxeles.
+- Integración con la identidad visual original de Poli-REDI.
+
+**Evidencia automatizada acumulada:**
+
+- PostgreSQL 16: 28 migraciones aplicadas.
+- Regresión de revocación administrativa: PASS.
+- Privilegios administrativos: PASS.
+- E2E HTTP/JWT/PostgreSQL: PASS, con OBO simulado.
+- Frontend: 138 pruebas aprobadas.
+- Build aislado Vite: PASS.
+
+**Conclusión:** validación técnica local de REP-002 completada.
+
+Esta conclusión reemplaza los pendientes anteriores de
+validación visual y funcional manual.
+
+**Restricciones que permanecen:**
+
+- OAuth OBO real contra Microsoft Entra no validado.
+- Despliegue operativo no autorizado.
+- Rutas REP-002 deshabilitadas por defecto.
+- PostgreSQL persistente sin modificaciones.
+
+El cierre local no equivale a autorización de producción.
