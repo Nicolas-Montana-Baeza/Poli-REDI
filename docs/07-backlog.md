@@ -4213,9 +4213,35 @@ una base nueva mediante el instalador de desarrollo.
 - [x] Preparar bootstrap MVP3 reproducible en entorno efimero.
 - [ ] Verificar comportamiento ante datos existentes.
 - [ ] Comprobar permisos del rol runtime y auditorias.
-- [ ] Documentar respaldo y procedimiento de recuperacion.
+- [x] Documentar respaldo y procedimiento de recuperacion.
 - [ ] Evitar recrear o eliminar volumenes existentes.
 - [x] No modificar la base del prototipo durante pruebas efimeras.
+
+
+### INFRA-007 — Recuperación y cadena completa
+
+<!-- INFRA007-CHAIN29-RECOVERY-20261125 -->
+
+**Resultado validado el 25-11-2026:**
+
+- Bootstrap MVP3 y seed: PASS.
+- Cadena completa PG16_0001–PG16_0029: PASS.
+- 31/31 scripts ejecutados en PostgreSQL efímero.
+- Respaldo custom, restauración e integridad: PASS.
+- Reutilización segura de volumen temporal: PASS.
+- ACL de auditorías y columnas administrativas
+  con SEC-006: PASS.
+
+La migración `PG16_0029` se validó con permisos
+MVP3 y SEC-006; mantiene los permisos restrictivos
+del esquema más reciente.
+
+**Pendiente:** prueba de actualización con datos
+heredados, auditoría funcional sobre la cadena vigente
+y validación de reinstalación sobre volumen existente.
+
+El entorno operativo no fue modificado.
+
 
 ### Referencias
 

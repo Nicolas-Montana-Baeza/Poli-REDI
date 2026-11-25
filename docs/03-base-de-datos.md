@@ -665,3 +665,64 @@ un mecanismo de actualización automática de una base existente.
 Pendientes de INFRA-007: verificar permisos efectivos,
 generación real de auditorías, comportamiento ante datos
 heredados y procedimiento de respaldo y restauración.
+
+## INFRA-007 — Recuperación y compatibilidad MVP4
+
+<!-- INFRA007-CHAIN29-RECOVERY-20261125 -->
+
+**Evidencia: 25-11-2026.**
+
+Se ejecutó PostgreSQL 16 efímero, aislado de la
+instalación persistente.
+
+Resultados comprobados:
+
+- Bootstrap MVP3: 17/17 scripts PASS.
+- Bootstrap MVP3 con endurecimiento: 18/18 PASS.
+- Cadena completa 0001–0029: 31/31 scripts PASS,
+  incluyendo bootstrap y seed.
+- `pg_dump -Fc` y `pg_restore`: PASS.
+- Integridad del dato restaurado: PASS.
+- Reutilización de volumen temporal con datos: PASS.
+- Scripts de inicialización no reejecutados: PASS.
+- `PG16_0029`: revocación de UPDATE y DELETE en
+  `user_access_audit` y `user_role_audit`: PASS.
+- Privilegios finales SEC-006 sobre usuarios y
+  auditorías: PASS.
+
+### Procedimiento de respaldo y recuperación
+
+1. Identificar la versión de PostgreSQL, el esquema
+   aplicado, los roles, permisos y la instancia origen.
+2. Obtener autorización y crear un respaldo custom
+   mediante `pg_dump -Fc` con credenciales autorizadas.
+3. Comprobar que el respaldo sea legible mediante
+   `pg_restore -l`.
+4. Crear una base de recuperación separada y restaurar
+   mediante `pg_restore --exit-on-error --no-owner
+   --no-acl`, según el propietario y roles disponibles.
+5. Comprobar integridad de datos, relaciones,
+   secuencias y objetos restaurados.
+6. Verificar por separado los roles, privilegios,
+   propietarios y configuración operativa que no
+   quedan acreditados por una restauración sin ACL.
+7. Validar el funcionamiento de la aplicación antes
+   de cualquier decisión de recuperación operativa.
+
+**Precauciones:**
+
+- Nunca probar restauraciones sobre la base operativa.
+- No borrar ni recrear volúmenes existentes.
+- No interpretar el reinicio de un contenedor como
+  ejecución de migraciones pendientes.
+- Las migraciones posteriores al bootstrap deben
+  aplicarse con un mecanismo controlado y autorizado.
+- La recuperación integral de infraestructura,
+  credenciales y configuración queda fuera de esta
+  prueba de restauración SQL.
+
+**Pendientes:** migración sobre datos heredados,
+auditoría funcional con la cadena vigente y validación
+del proceso de reinstalación sobre volúmenes existentes.
+
+El cierre de estos controles no autoriza un despliegue.
