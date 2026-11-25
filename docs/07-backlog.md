@@ -4208,14 +4208,14 @@ una base nueva mediante el instalador de desarrollo.
 
 ### Criterios de aceptacion
 
-- [ ] Documentar el inventario y orden de las 15 migraciones.
-- [ ] Validar las dependencias entre migraciones.
-- [ ] Preparar bootstrap MVP3 reproducible en entorno efimero.
+- [x] Documentar el inventario y orden de las 15 migraciones.
+- [x] Validar las dependencias entre migraciones.
+- [x] Preparar bootstrap MVP3 reproducible en entorno efimero.
 - [ ] Verificar comportamiento ante datos existentes.
 - [ ] Comprobar permisos del rol runtime y auditorias.
 - [ ] Documentar respaldo y procedimiento de recuperacion.
 - [ ] Evitar recrear o eliminar volumenes existentes.
-- [ ] No modificar la base del prototipo durante pruebas efimeras.
+- [x] No modificar la base del prototipo durante pruebas efimeras.
 
 ### Referencias
 
@@ -4291,3 +4291,27 @@ Pendientes operativos independientes: OBO real,
 autorización de despliegue y activación controlada.
 
 **No habilitar REP-002 en producción todavía.**
+
+
+### Evidencia de bootstrap reproducible — 25-11-2026
+
+<!-- INFRA007-BOOTSTRAP-PG16-20261125 -->
+
+**Resultado:** PASS en PostgreSQL 16 efímero.
+
+- 15/15 migraciones MVP3 y seed en orden.
+- 17/17 scripts SQL ejecutados.
+- Bootstrap de rol runtime y tablas de auditoría presentes.
+- Persistencia de datos confirmada tras reinicio.
+- Volumen de producción/prototipo sin modificaciones.
+
+Se confirma que `install.sh` ya incorpora las migraciones
+`PG16_0011` a `PG16_0015`; la descripción anterior
+del problema era histórica y estaba desactualizada.
+
+**Pendientes:** permisos efectivos del rol runtime,
+auditoría funcional, migración con datos existentes,
+respaldo/restauración y cierre documental de seguridad
+de volúmenes.
+
+La instalación operativa existente no fue modificada.

@@ -85,8 +85,7 @@ La cadena MVP2 puede verificarse sobre una base descartable mediante
 
 ### Limitacion del instalador
 
-`infra/local/quadlet/install.sh` incorpora actualmente las migraciones
-`PG16_0001` a `PG16_0010`, pero no las cinco migraciones MVP3.
+`infra/local/quadlet/install.sh` incorpora actualmente las migraciones `PG16_0001` a `PG16_0015`, junto con el bootstrap del rol runtime y el seed oficial MVP1 después de `PG16_0003`.
 
 Los volumenes PostgreSQL existentes no vuelven a ejecutar los scripts
 de inicializacion. Las migraciones posteriores deben aplicarse mediante
@@ -641,3 +640,28 @@ Los conflictos de recursos grupales deben considerar `PENDING` y `CONFIRMED`. Co
 5. Documentar los privilegios y auditorias de usuarios.
 6. Mantener separadas la validacion del prototipo y la
    habilitacion de produccion institucional.
+
+
+### Evidencia de bootstrap MVP3 — 25-11-2026
+
+<!-- INFRA007-BOOTSTRAP-PG16-20261125 -->
+
+Validación aislada en PostgreSQL 16:
+
+- 15 migraciones MVP3 presentes y ordenadas.
+- Bootstrap de rol y seed oficial en secuencia correcta.
+- 17/17 scripts SQL ejecutados satisfactoriamente.
+- PostgreSQL operativo después de la inicialización.
+- Rol `poliredi_app` existente y sin privilegios globales elevados.
+- Tablas `user_access_audit` y `user_role_audit` presentes.
+- Datos de prueba conservados tras reiniciar el contenedor.
+- Sin puertos publicados ni modificaciones al volumen operativo.
+
+El instalador monta los scripts en
+`/docker-entrypoint-initdb.d`. PostgreSQL los ejecuta
+al inicializar un directorio de datos vacío; no constituyen
+un mecanismo de actualización automática de una base existente.
+
+Pendientes de INFRA-007: verificar permisos efectivos,
+generación real de auditorías, comportamiento ante datos
+heredados y procedimiento de respaldo y restauración.
