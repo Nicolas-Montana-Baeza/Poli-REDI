@@ -1029,7 +1029,7 @@ Prioridad: P1
 Labels: `frontend`, `ux`, `reservas`, `recursos`, `bug`, `codex-ready`, `mvp1`
 Estado registrado previamente (historico): En revision
 
-**Estado vigente (2026-10-27):** Pendiente de verificacion funcional final.
+**Estado vigente (2026-11-25):** Cierre técnico local — 6/6 criterios.
 
 **Evidencia vigente:** Existen reglas de elegibilidad en backend y controles de recursos.
 
@@ -1054,12 +1054,12 @@ Reflejar en la interfaz la misma elegibilidad que aplica el backend, manteniendo
 
 ### Criterios de aceptacion
 
-- [ ] Un usuario normal no puede abrir el formulario desde un recurso inactivo, informativo o `ADMIN_ONLY`.
-- [ ] Un administrador conserva las acciones permitidas por las reglas actuales.
-- [ ] El estado deshabilitado se reconoce visualmente, por teclado y con `aria-disabled` o `disabled`.
-- [ ] Los recursos `OPEN_USE` mantienen su comportamiento de uso libre.
-- [ ] Un payload manipulado sigue siendo rechazado por backend.
-- [ ] `npm run build` pasa.
+- [x] Un usuario normal no puede abrir el formulario desde un recurso inactivo, informativo o `ADMIN_ONLY`.
+- [x] Un administrador conserva las acciones permitidas por las reglas actuales.
+- [x] El estado deshabilitado se reconoce visualmente, por teclado y con `aria-disabled` o `disabled`.
+- [x] Los recursos `OPEN_USE` mantienen su comportamiento de uso libre.
+- [x] Un payload manipulado sigue siendo rechazado por backend.
+- [x] `npm run build` pasa.
 
 ### Pruebas minimas
 
@@ -1074,6 +1074,64 @@ Reflejar en la interfaz la misma elegibilidad que aplica el backend, manteniendo
 - `frontend/src/components/availability/ResourceTimeline.vue`
 - `frontend/src/components/availability/AvailabilitySection.vue`
 - `frontend/src/components/forms/ReservationForm.vue`
+
+### Cierre técnico local — 25-11-2026
+
+<!-- BACK020-LOCAL-CLOSE-20261125 -->
+
+**Estado: DONE local — 6/6 criterios verificados.**
+
+#### Implementación
+
+- Elegibilidad centralizada según actividad, estado,
+  modo de reserva y política vigente.
+- Instalaciones no reservables visibles, identificadas
+  y sin selección válida de horarios.
+- Protección al abrir y enviar el formulario.
+- Selección mediante controles nativos de teclado.
+- Compatibilidad de RESERVABLE y OPEN_USE.
+- ADMIN_ONLY e INFORMATIVE excluidos de las
+  reservas particulares en MVP1.
+
+#### Evidencia frontend
+
+- Pruebas unitarias: 44/44 PASS.
+- Pruebas de componentes: 93/93 PASS.
+- Router y autenticación: 13/13 PASS.
+- Total frontend: 150/150 PASS.
+- ResourceTimeline: 12/12 PASS, incluidas
+  en las 93 pruebas de componentes.
+- npm run build: PASS.
+- git diff --check: PASS.
+
+#### Evidencia PostgreSQL 16
+
+Prueba aislada con el trigger original PG16_0011
+cargado en un esquema mínimo efímero.
+
+- RESERVABLE y OPEN_USE: 2 inserciones permitidas.
+- Recurso inactivo: rechazo P1002.
+- ADMIN_ONLY: rechazo P1002.
+- INFORMATIVE: rechazo P1002.
+- Sede inactiva: rechazo P1002.
+- UPDATE a ADMIN_ONLY: rechazo P1002.
+- Persistencia final: solo 2 reservas válidas.
+- Contenedor temporal: eliminado correctamente.
+
+#### Alcance y limitaciones
+
+Cierre técnico local. La prueba SQL utilizó un
+esquema mínimo y no ejecutó toda la cadena HTTP/Go
+ni la totalidad de las migraciones.
+
+La accesibilidad cuenta con pruebas de componentes
+y controles HTML nativos. La evaluación manual con
+tecnologías de asistencia queda como verificación
+complementaria previa al despliegue.
+
+No se alteraron bases institucionales, migraciones,
+Entra ID, Azure ni los experimentos SEC-006.
+No constituye autorización de despliegue operativo.
 
 ## BACK-021 - Corregir shell responsive y controles globales
 
