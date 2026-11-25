@@ -352,6 +352,10 @@ const handleReservationSelected = (reservation) => {
 
 /* CLICK TO SELECT TIME */
 const handleTimelineClick = (event) => {
+  if (props.resource.bookingEnabled === false) {
+    return
+  }
+
   const rect =
     event.currentTarget.getBoundingClientRect()
 
@@ -464,8 +468,21 @@ const modeLabel = (mode) => {
     </div>
 
     <!-- TIMELINE -->
+    <p
+      v-if="resource.bookingEnabled === false"
+      class="booking-reason"
+      role="status"
+    >
+      {{ resource.bookingReason || 'No disponible' }}
+    </p>
+
     <div
       class="timeline"
+      :class="{ 'booking-disabled': resource.bookingEnabled === false }"
+      :aria-disabled="resource.bookingEnabled === false"
+      :aria-label="resource.bookingEnabled === false
+        ? `${resource.name}: ${resource.bookingReason || 'No disponible'}`
+        : `Horarios de ${resource.name}`"
       :style="{ height: timelineHeight }"
       @click="handleTimelineClick"
     >
@@ -766,4 +783,16 @@ const modeLabel = (mode) => {
     min-width: 85vw;
   }
 }
+.timeline.booking-disabled {
+  cursor: not-allowed;
+  background-color: #f8fafc;
+}
+
+.booking-reason {
+  margin: 8px 0;
+  color: #9a3412;
+  font-size: 13px;
+  font-weight: 600;
+}
+
 </style>

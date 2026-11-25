@@ -519,7 +519,9 @@ watch(
 
 /* RESOURCE */
 const handleResourceSelect = (resource) => {
-  form.value.resource = resource
+  form.value.resource = props.resources.find(
+    item => Number(item.id) === Number(resource?.id)
+  ) || null
 
   if (resource?.reservationMode === 'OPEN_USE') {
     form.value.activityId = null
@@ -564,6 +566,10 @@ const validateForm = () => {
 
   if (!form.value.resource?.id) {
     errors.resource = 'Selecciona un recurso.'
+  } else if (!props.resources.some(
+    resource => Number(resource.id) === Number(form.value.resource.id)
+  )) {
+    errors.resource = 'Esta instalación no está disponible para reservas.'
   }
 
   if (!form.value.date) {

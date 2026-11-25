@@ -38,6 +38,36 @@ test('filtra recursos inactivos, informativos o fuera de politica', () => {
   assert.equal(getResourceEligibility({ ...openUse, id: 99 }, policy).eligible, false)
 })
 
+test('BACK-020: elegibilidad operativa', () => {
+  assert.equal(getResourceEligibility({
+    ...reservable, isActive: false
+  }, policy).eligible, false)
+
+  assert.equal(getResourceEligibility({
+    ...reservable, isActive: true, status: undefined
+  }, policy).eligible, true)
+
+  assert.equal(getResourceEligibility({
+    id: 2, reservationMode: 'RESERVABLE'
+  }, policy).eligible, false)
+
+  assert.equal(getResourceEligibility({
+    ...reservable, reservationMode: 'INFORMATIVE'
+  }, policy).reason, 'Uso informativo.')
+
+  assert.equal(getResourceEligibility({
+    ...reservable, reservationMode: 'ADMIN_ONLY'
+  }, policy).eligible, false)
+
+  assert.equal(getResourceEligibility({
+    ...reservable, reservationMode: 'ADMIN_ONLY'
+  }, policy, true).eligible, false)
+
+  assert.equal(getResourceEligibility({
+    ...openUse, isActive: true
+  }, policy).eligible, true)
+})
+
 test('OPEN_USE permite uso ajeno pero no bloqueos ni solape propio', () => {
   const otherUse = [{
     resourceId: 1,

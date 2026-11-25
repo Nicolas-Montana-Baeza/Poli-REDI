@@ -21,6 +21,7 @@ import {
 import {
   availabilityRangeForDate,
   getEligibleResources,
+  getResourceEligibility,
   hasReservationConflict,
   isDateWithinPolicyWindow
 } from '@/utils/availabilityRules'
@@ -144,9 +145,19 @@ const eligibleResources = computed(() => {
 })
 
 const calendarResources = computed(() => {
-  return resourcesStore.resources.filter(
-    resource => resource.isActive !== false
-  )
+  const isAdmin = authStore.user?.isAdmin === true
+
+  return resourcesStore.resources.map((resource) => {
+    const eligibility = getResourceEligibility(
+      resource, policy.value, isAdmin
+    )
+
+    return {
+      ...resource,
+      bookingEnabled: eligibility.eligible,
+      bookingReason: eligibility.reason
+    }
+  })
 })
 
 const readRouteQueryValue = (value) => {
@@ -674,6 +685,23 @@ const submitReservation = async (reservation) => {
         'No se pudo identificar el recurso seleccionado'
       )
 
+      return
+    }
+
+    const currentResource = resourcesStore.resources.find(
+      item => Number(item.id) === Number(reservation.resource.id)
+    )
+
+    const eligibility = getResourceEligibility(
+      currentResource,
+      policy.value,
+      authStore.user?.isAdmin === true
+    )
+
+    if (!eligibility.eligible) {
+      reservationsStore.setActionError(
+        eligibility.reason || 'Instalación no reservable.'
+      )
       return
     }
 

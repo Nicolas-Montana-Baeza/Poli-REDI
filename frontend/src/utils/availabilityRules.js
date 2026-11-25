@@ -44,8 +44,16 @@ export const isActiveAvailabilityItem = (item) => {
 }
 
 export const getResourceEligibility = (resource, policy, isAdmin = false) => {
-  if (!resource || resource.status !== 'available') {
-    return { eligible: false, reason: 'El recurso no está activo.' }
+  const active = resource?.isActive !== false && (
+    resource?.isActive === true ||
+    resource?.status === 'available'
+  )
+
+  if (
+    !active ||
+    (resource.status != null && resource.status !== 'available')
+  ) {
+    return { eligible: false, reason: 'No disponible.' }
   }
 
   const mode = String(resource.reservationMode || '').toUpperCase()
@@ -54,7 +62,15 @@ export const getResourceEligibility = (resource, policy, isAdmin = false) => {
       return { eligible: false, reason: 'El MVP1 no permite reservas administrativas.' }
     }
 
-    return { eligible: false, reason: 'El recurso no admite reservas particulares.' }
+    if (mode === 'ADMIN_ONLY') {
+      return { eligible: false, reason: 'Solo administración.' }
+    }
+
+    if (mode === 'INFORMATIVE') {
+      return { eligible: false, reason: 'Uso informativo.' }
+    }
+
+    return { eligible: false, reason: 'No admite reservas particulares.' }
   }
 
   if (!policy?.resourceIds?.includes(Number(resource.id))) {
