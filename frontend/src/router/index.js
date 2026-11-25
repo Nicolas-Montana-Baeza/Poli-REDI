@@ -6,6 +6,7 @@ import {
 import { getSafeRedirectPath } from '../auth/authService'
 
 import DashboardView from '../views/DashboardView.vue'
+import NotFoundView from '../views/NotFoundView.vue'
 import AvailabilityView from '../views/AvailabilityView.vue'
 import ReservationsView from '../views/ReservationsView.vue'
 import ReservationDetailView from '../views/ReservationDetailView.vue'
@@ -68,7 +69,8 @@ const routes = [
   },
   {
     path: '/:pathMatch(.*)*',
-    redirect: '/availability'
+    component: NotFoundView,
+    meta: { public: true }
   }
 ]
 

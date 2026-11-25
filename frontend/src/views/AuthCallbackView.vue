@@ -51,7 +51,7 @@ const continueLogin = async () => {
 
     // Poli-REDI recupera el perfil local y permisos.
     const user =
-      await authStore.loadAuthUser()
+      await authStore.loadAuthUser({ force: true })
 
     if (!user) {
       if (

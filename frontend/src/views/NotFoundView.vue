@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <div class="page">
 
     <h1>
@@ -8,6 +8,8 @@
     <p>
       Lo sentimos, la página que buscas no existe.
     </p>
+
+    <RouterLink to="/">Volver al inicio</RouterLink>
 
   </div>
 </template>

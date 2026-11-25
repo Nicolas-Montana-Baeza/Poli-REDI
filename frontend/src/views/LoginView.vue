@@ -54,7 +54,7 @@ const handleLocalLogin = async () => {
       fullName: fullName.value
     })
 
-    const user = await authStore.loadAuthUser()
+    const user = await authStore.loadAuthUser({ force: true })
 
     if (!user) {
       if (authStore.errorStatus === 403) {
