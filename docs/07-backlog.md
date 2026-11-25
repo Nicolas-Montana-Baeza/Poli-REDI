@@ -1979,9 +1979,9 @@ Registrar confirmaciones de participantes unicos, mantener la solicitud grupal e
 - [ ] Exactamente una hora antes se admite el ultimo cambio; despues se rechaza.
 - [ ] Al vencer bajo el minimo cambia a `CANCELLED`, libera horario y oportunidad semanal.
 - [ ] Un usuario normal no puede cambiar el plazo ni los recursos sujetos a confirmacion.
-- [ ] `go test ./...` pasa.
-- [ ] `npm test` pasa.
-- [ ] `npm run build` pasa.
+- [x] `go test ./...` pasa.
+- [x] `npm test` pasa.
+- [x] `npm run build` pasa.
 
 ### Decision de producto refinada 2026-08-20
 
@@ -2081,6 +2081,25 @@ ejecución sin SKIP en cualquier horario.
 
 RES-008 continúa abierto y RF-022 mantiene pendiente la
 decisión sobre `CONFIRMED + AT_RISK`.
+
+### Evidencia de validación técnica — 25-11-2026
+
+<!-- RES008-QUALITY-GATES-20261125 -->
+
+**Criterios 17, 18 y 19: aceptados.**
+
+- Backend: `go test ./... -count=1` PASS,
+  junto con `go vet ./...` y `go build ./...`.
+- Frontend: `npm test` PASS, 44 pruebas aprobadas,
+  cero fallidas y cero omitidas.
+- Frontend: `npm run build` PASS, Vite 8.3.4,
+  1906 módulos transformados.
+- Aviso no bloqueante de Vite sobre el futuro
+  `configLoader: native` y el uso de `__dirname`.
+
+La ejecución no modifica los criterios funcionales
+pendientes de RES-008. Los directorios no versionados
+`frontend/rep002-preview-*` permanecen fuera del alcance.
 
 ## RES-009 - Definir zona horaria de negocio para reservas
 
