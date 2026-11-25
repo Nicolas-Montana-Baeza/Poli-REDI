@@ -1197,7 +1197,7 @@ Permitir completar el flujo critico de reserva y detalle con teclado y lectores 
 
 Prioridad: P1
 Labels: `frontend`, `router`, `auth`, `performance`, `bug`, `codex-ready`, `mvp1`
-Estado sugerido: Partially Done
+Estado sugerido: Done
 
 ### Actualizacion 2026-08-20
 
@@ -1238,12 +1238,12 @@ Hacer que la navegacion protegida tenga una salida clara y una sola carga coordi
 
 ### Criterios de aceptacion
 
-- [ ] Una URL desconocida muestra una vista 404 con accion para volver.
-- [ ] Navegar entre vistas protegidas no dispara solicitudes duplicadas a `/api/me`.
-- [ ] Dos consumidores simultaneos comparten la misma promesa de carga.
-- [ ] Cerrar sesion invalida usuario y cache.
-- [ ] No se introducen bucles de redireccion.
-- [ ] `npm run build` pasa.
+- [x] Una URL desconocida muestra una vista 404 con accion para volver.
+- [x] Navegar entre vistas protegidas no dispara solicitudes duplicadas a `/api/me`.
+- [x] Dos consumidores simultaneos comparten la misma promesa de carga.
+- [x] Cerrar sesion invalida usuario y cache.
+- [x] No se introducen bucles de redireccion.
+- [x] `npm run build` pasa.
 
 ### Archivos relevantes
 
@@ -1251,6 +1251,42 @@ Hacer que la navegacion protegida tenga una salida clara y una sola carga coordi
 - `frontend/src/stores/auth.js`
 - `frontend/src/components/layout/HeaderBar.vue`
 - `frontend/src/views/NotFoundView.vue`
+
+### Cierre técnico local — 25-11-2026
+
+<!-- BACK023-LOCAL-CLOSE-20261125 -->
+
+**Estado: DONE — 6/6 criterios verificados localmente.**
+
+Cambios implementados:
+
+- Ruta catch-all con vista 404 y regreso al inicio.
+- Caché de sesión y operación de carga compartida.
+- Refresco explícito después del login.
+- Invalidación de usuario y caché durante logout.
+- Descarte de respuestas tardías después de logout.
+- Protección de rutas administrativas conservada.
+
+Evidencia automatizada:
+
+- `npm test`: 43/43 PASS.
+- `npm run test:components`: 81/81 PASS.
+- `auth.test.js` y `index.test.js`: 13/13 PASS.
+- `npm run build`: PASS.
+
+**Total: 137 pruebas aprobadas.**
+
+La concurrencia comparte la operación subyacente de
+carga. Pinia puede envolver las promesas devueltas
+por acciones, por lo que se verifica una sola solicitud
+a `/api/me` y resultados equivalentes.
+
+**Alcance:** pruebas locales con router y autenticación
+simulados. No constituye una prueba end-to-end del
+login Microsoft Entra ID en Azure.
+
+No se modificaron PostgreSQL, Entra ID ni el entorno
+desplegado. No se autoriza despliegue operativo.
 
 ## BACK-024 - Hacer reproducible la instalacion frontend y retirar duplicados muertos
 
