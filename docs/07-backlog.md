@@ -4211,10 +4211,10 @@ una base nueva mediante el instalador de desarrollo.
 - [x] Documentar el inventario y orden de las 15 migraciones.
 - [x] Validar las dependencias entre migraciones.
 - [x] Preparar bootstrap MVP3 reproducible en entorno efimero.
-- [ ] Verificar comportamiento ante datos existentes.
+- [x] Verificar comportamiento ante datos existentes.
 - [ ] Comprobar permisos del rol runtime y auditorias.
 - [x] Documentar respaldo y procedimiento de recuperacion.
-- [ ] Evitar recrear o eliminar volumenes existentes.
+- [x] Evitar recrear o eliminar volumenes existentes.
 - [x] No modificar la base del prototipo durante pruebas efimeras.
 
 
@@ -4241,6 +4241,29 @@ heredados, auditoría funcional sobre la cadena vigente
 y validación de reinstalación sobre volumen existente.
 
 El entorno operativo no fue modificado.
+
+
+
+### INFRA-007 — Datos y volumen existentes
+
+<!-- INFRA007-EXISTING-VOLUME-20261125 -->
+
+**Resultado: PASS en PostgreSQL 16 efímero.**
+
+- Se inicializó una base nueva.
+- Se insertó y verificó un dato de control.
+- Se eliminó el contenedor temporal.
+- Se creó otro contenedor con el mismo volumen temporal.
+- El dato original permaneció íntegro.
+- Los scripts de inicialización no se reejecutaron.
+- El instalador fue inspeccionado y no se identificó
+  una operación de eliminación del volumen nombrado.
+- El volumen operativo de Poli-REDI no fue modificado.
+
+**Alcance:** se valida reutilización y conservación
+de datos. No se acredita una actualización de esquema
+sobre una base heredada ni se autoriza ejecutar
+migraciones en infraestructura persistente.
 
 
 ### Referencias
