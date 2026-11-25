@@ -32,6 +32,13 @@ func policyValidation(message string) error {
 	return ReservationPolicyValidationError{message: message}
 }
 
+// UX-001: las nuevas publicaciones solo admiten
+// intervalos institucionales de 15 o 30 minutos.
+// No modifica la lectura de politicas historicas.
+func validReservationPolicySlotInterval(value int) bool {
+    return value == 15 || value == 30
+}
+
 func GetCurrentReservationPolicy() (models.ReservationPolicy, error) {
 	return repositories.GetCurrentReservationPolicyComplete()
 }
@@ -59,7 +66,16 @@ func PublishReservationPolicy(request models.PublishReservationPolicyRequest, cr
 	if request.OpeningMinute < 0 || request.ClosingMinute > 1439 || request.OpeningMinute >= request.ClosingMinute || request.SlotIntervalMinutes <= 0 || request.SlotIntervalMinutes > 1440 {
 		return models.ReservationPolicy{}, false, policyValidation("la jornada configurada no es valida")
 	}
-	if len(request.AllowedDurations) == 0 {
+	if !validReservationPolicySlotInterval(
+        request.SlotIntervalMinutes,
+    ) {
+        return models.ReservationPolicy{}, false,
+            policyValidation(
+                "el intervalo de horarios debe ser de 15 o 30 minutos",
+            )
+    }
+
+    if len(request.AllowedDurations) == 0 {
 		return models.ReservationPolicy{}, false, policyValidation("debe existir al menos una duracion permitida")
 	}
 	for _, value := range request.AllowedDurations {

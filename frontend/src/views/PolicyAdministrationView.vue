@@ -46,9 +46,11 @@ const fields = [
   },
   {
     key: 'slotIntervalMinutes',
-    label: 'Intervalo de horarios',
+    label: 'Intervalo de horarios (15 o 30 minutos)',
     unit: 'minutos',
-    min: 1
+    min: 15,
+    max: 30,
+    step: 15
   }
 ]
 

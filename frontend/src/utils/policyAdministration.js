@@ -58,6 +58,15 @@ export const validatePolicyDraft = (draft, durationsText, resources) => {
   }
 
   if (
+    payload.slotIntervalMinutes !== null &&
+    ![15, 30].includes(payload.slotIntervalMinutes)
+  ) {
+    errors.push(
+      'El intervalo de horarios debe ser de 15 o 30 minutos.'
+    )
+  }
+
+  if (
     payload.openingMinute !== null &&
     payload.closingMinute !== null &&
     payload.openingMinute >= payload.closingMinute
