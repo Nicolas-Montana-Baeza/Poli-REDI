@@ -1533,7 +1533,7 @@ Guardar RUT en `users`, validarlo en frontend/backend y bloquear reservas de usu
 
 Prioridad: P0
 Labels: `frontend`, `auth`, `entra`, `mvp1`
-Estado sugerido: En revision
+Estado vigente (2026-11-25): Cerrado funcionalmente (4/4, validacion Azure manual reportada)
 
 ### Contexto
 
@@ -1544,15 +1544,15 @@ Despues de autenticarse con Microsoft, MSAL podia devolver al usuario a `/login?
 - [x] El callback de Microsoft termina en la ruta interna solicitada o en `/`.
 - [x] Nunca se conserva `/login`, `/auth/callback` ni `/blocked` como destino posterior al login.
 - [x] Un usuario autenticado que abre `/login` es redirigido automaticamente.
-- [ ] El flujo funciona en Azure Static Web Apps con un usuario real de Entra ID.
+- [x] El flujo funciona en Azure Static Web Apps con un usuario real de Entra ID.
 
-### Resultado parcial
+### Resultado parcial (historico)
 
 - Se configuro MSAL con `navigateToLoginRequestUrl: false` para mantener el control en `/auth/callback`.
 - Se agrego sanitizacion del destino guardado en `redirectAfterLogin`.
 - `LoginView` detecta una sesion valida y abandona automaticamente la pantalla de acceso.
 - 2026-07-14: `npm run build` pasa.
-- Pendiente: redeploy del frontend y validacion del flujo Microsoft por el usuario.
+- Seguimiento historico: validacion del flujo Microsoft en Azure, posteriormente reportada como satisfactoria el 25-11-2026.
 
 ### Archivos relevantes
 
@@ -1567,7 +1567,7 @@ Despues de autenticarse con Microsoft, MSAL podia devolver al usuario a `/login?
 
 <!-- AUTH005-LOCAL-20261125 -->
 
-**Estado vigente: 3/4 criterios verificados localmente.**
+**Estado historico de la validacion local: 3/4 criterios; completado posteriormente 4/4.**
 
 Se verifico mediante pruebas automatizadas:
 
@@ -1588,14 +1588,55 @@ Se verifico mediante pruebas automatizadas:
 - Regresion frontend y compilacion Vite: PASS.
 - Sin cambios en MSAL, Entra ID ni servicios funcionales.
 
-**Pendiente:** desplegar o verificar la version correspondiente
+**Comprobacion Azure prevista en esta etapa (realizada posteriormente):** verificar la version correspondiente
 en Azure Static Web Apps y completar una autenticacion real
 con una cuenta institucional de Entra ID, comprobando
 destino solicitado, retorno al inicio y ausencia de bucles.
 
 Las pruebas locales utilizan simulaciones de servicios:
 no equivalen a una prueba end-to-end en Azure.
-AUTH-005 permanece abierto hasta contar con dicha evidencia.
+La evidencia de Azure fue reportada posteriormente y consta en el cierre funcional siguiente.
+
+### Cierre funcional AUTH-005 — 25-11-2026
+
+<!-- AUTH005-AZURE-CLOSE-20261125 -->
+
+**Resultado: 4/4 criterios de aceptacion cumplidos.**
+
+#### Validacion real en Azure Static Web Apps
+
+El usuario reporto la ejecucion de las siguientes
+comprobaciones con Microsoft Entra ID:
+
+1. Retorno a la reserva solicitada: PASS.
+2. Usuario autenticado sale de `/login`: PASS.
+3. Destinos prohibidos rechazados: PASS.
+4. Login sin destino termina en `/`: PASS.
+
+**Observaciones reportadas:** ninguna.
+
+#### Evidencia complementaria
+
+- `b52c95b`: pruebas de callback y destinos seguros.
+- `edeafec`: validacion tecnica local registrada 3/4.
+- Pruebas de router, sesion y callback: PASS local.
+- Compilacion frontend Vite: PASS.
+- Validacion funcional Azure: 4 escenarios PASS,
+  reportados manualmente por el usuario.
+
+#### Alcance y limitaciones
+
+Se acepta el cierre funcional con base en las
+pruebas locales y la validacion manual reportada.
+
+No se verificaron independientemente el dominio,
+la identidad de la cuenta de prueba, el identificador
+del build desplegado ni los registros de Azure.
+Esta evidencia no constituye una auditoria
+independiente del despliegue.
+
+No se modificaron configuraciones de Entra ID,
+servicios de autenticacion, base de datos ni SEC-006.
 
 # Hito 3 - Disponibilidad y reservas
 
