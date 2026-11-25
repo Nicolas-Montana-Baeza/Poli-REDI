@@ -3980,6 +3980,34 @@ de Google Calendar ni despliegue operativo.
 
 ---
 
+
+### Estado operativo — 25-11-2026
+
+<!-- OPS001-DEFERRED-20261125 -->
+
+**Estado: DOCUMENTADO — EJECUCIÓN POSTERGADA.**
+
+OPS-001 permanece abierto y conserva su prioridad P0.
+
+La preparación documental está completada, pero el
+usuario ha decidido ejecutar el corte en una etapa
+posterior, sin fecha comprometida.
+
+Para retomar OPS-001 será necesario:
+
+- Obtener exportaciones actuales de Google Calendar.
+- Confirmar equivalencias y recursos institucionales.
+- Conciliar reservas futuras y resolver conflictos.
+- Designar responsables y fecha de congelamiento.
+- Validar la carga en un entorno de prueba.
+- Obtener autorización institucional para el corte.
+
+No se autoriza importación de eventos, modificación
+de calendarios, congelamiento del legado ni escritura
+sobre PostgreSQL operativo.
+
+Los criterios de aceptación permanecen abiertos.
+
 ## QA-003 - Hacer coherente el seed temporal con su fecha de uso
 
 **Estado:** Cerrado y verificado en Azure SQL el 2026-07-21
