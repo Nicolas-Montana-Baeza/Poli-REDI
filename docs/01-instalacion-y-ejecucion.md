@@ -144,7 +144,7 @@ la instancia habitual. Valida las migraciones `0001` a `0010` de MVP2, no la cad
 El backend acepta:
 
 ```env
-DATABASE_URL=postgres://poliredi_app:password@localhost:55432/poliredi?sslmode=disable
+DATABASE_URL=postgres://poliredi_app:REEMPLAZAR_CON_CLAVE_LOCAL@localhost:55432/poliredi?sslmode=disable
 ```
 
 o:
