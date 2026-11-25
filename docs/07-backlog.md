@@ -2050,6 +2050,38 @@ La ejecucion MVP3 utilizo el esquema efimero inicializado
 para MVP2; no constituye validacion integral de todo MVP3
 ni certificacion de despliegue Azure.
 
+### Evidencia adicional RES-008: incorporación tardía bajo bloqueo
+
+<!-- RES008-FULL-LOCK-PG16-20261125 -->
+
+**Commit de prueba:** `0b0a879`.
+
+**Entorno:** PostgreSQL 16.15 efímero, esquema MVP2.
+**Resultado:** `TestRES008ChangeParticipationDeadlineLockIntegration`
+PASS, sin SKIP (25-11-2026).
+
+La prueba ejecutó `ChangeParticipation()` después de esperar
+un advisory lock real. El plazo venció durante el bloqueo.
+
+**Resultado persistido:** incorporación rechazada mediante
+`ErrParticipationWindowClosed`; un participante confirmado,
+reserva `PENDING`, solicitante no incorporado y cero registros
+nuevos de auditoría.
+
+El fixture utilizó una política publicada exclusivamente en
+la base efímera, con plazo de 75 minutos, restaurando la
+publicación anterior durante su limpieza. No se modificó
+ninguna política institucional.
+
+**Limitación:** la prueba depende de un slot institucional
+futuro y puede omitirse cuando el siguiente plazo queda
+demasiado distante. El resultado PASS aquí registrado
+corresponde a la ejecución real observada, no garantiza
+ejecución sin SKIP en cualquier horario.
+
+RES-008 continúa abierto y RF-022 mantiene pendiente la
+decisión sobre `CONFIRMED + AT_RISK`.
+
 ## RES-009 - Definir zona horaria de negocio para reservas
 
 Prioridad: P0
