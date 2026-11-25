@@ -1,6 +1,6 @@
 -- INFRA-007 / MVP3
--- Restringir auditorias de acceso y roles a lectura e insercion.
--- Migracion aditiva, independiente de PG16_0016 a PG16_0028.
+-- Revocar UPDATE y DELETE sin alterar SELECT ni INSERT.
+-- Compatible con MVP3 y el modelo restringido SEC-006.
 -- Ejecutar con el propietario de los objetos PostgreSQL.
 
 BEGIN;
@@ -21,13 +21,7 @@ BEGIN
                 ('public.user_role_audit'::regclass)
         ) AS audit_table(rel)
         WHERE
-            NOT has_table_privilege(
-                'poliredi_app', rel, 'SELECT'
-            )
-            OR NOT has_table_privilege(
-                'poliredi_app', rel, 'INSERT'
-            )
-            OR has_table_privilege(
+            has_table_privilege(
                 'poliredi_app', rel, 'UPDATE'
             )
             OR has_table_privilege(
