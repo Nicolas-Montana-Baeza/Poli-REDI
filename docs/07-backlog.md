@@ -1964,12 +1964,12 @@ Registrar confirmaciones de participantes unicos, mantener la solicitud grupal e
 ### Criterios de aceptacion
 
 - [x] Una solicitud grupal nueva comienza en `PENDING`.
-- [ ] Un mismo participante no puede aumentar dos veces el conteo vigente.
+- [x] Un mismo participante no puede aumentar dos veces el conteo vigente.
 - [x] Con 9 confirmaciones la solicitud permanece `PENDING`.
 - [x] La decima confirmacion valida cambia la solicitud a `CONFIRMED` si las demas reglas siguen cumpliendose.
 - [ ] `OPEN_USE` no solicita confirmaciones de participantes.
 - [ ] El cliente no puede forzar `CONFIRMED` ni declarar un conteo arbitrario.
-- [ ] Se rechaza una confirmacion que supere la capacidad del recurso cuando corresponda.
+- [x] Se rechaza una confirmacion que supere la capacidad del recurso cuando corresponda.
 - [ ] El solicitante puede ver el avance y los errores recuperables.
 - [x] Si una retirada valida reduce el conteo de 10 a 9 despues de haber confirmado, la reserva conserva `CONFIRMED` y cambia a `AT_RISK`.
 - [ ] Confirmar o retirar despues del limite configurado se rechaza sin cambiar el conteo.
@@ -2100,6 +2100,38 @@ decisión sobre `CONFIRMED + AT_RISK`.
 La ejecución no modifica los criterios funcionales
 pendientes de RES-008. Los directorios no versionados
 `frontend/rep002-preview-*` permanecen fuera del alcance.
+
+### Evidencia criterios 02 y 07 — PostgreSQL 16
+
+<!-- RES008-INTEGRATION-02-07-PG16-20261125 -->
+
+**Commit:** `c96b46f`.
+
+**Prueba:** `TestRES008IdempotencyAndCapacityIntegration`.
+**Entorno:** PostgreSQL 16.15 efímero, esquema MVP2.
+**Ejecución:** 25-11-2026, PASS, sin SKIP, 0,42 segundos.
+
+**Criterio 02 — Idempotencia:** una confirmación repetida
+mantuvo una sola fila del participante, un conteo de 22/22
+y el mismo número de registros de auditoría.
+
+**Criterio 07 — Capacidad:** se rechazó la incorporación
+del participante 23 mediante `ErrGroupCapacity`, sin
+insertar participantes adicionales ni registros de auditoría.
+
+**Concurrencia:** después de liberar un cupo, dos
+participantes intentaron ocuparlo simultáneamente.
+Solo uno fue incorporado y el conteo final fue 22/22.
+La prueba admite que PostgreSQL rechace al otro mediante
+`SQLSTATE 40001` o mediante la regla de capacidad.
+
+La prueba verifica integridad transaccional y ausencia
+de sobrecupo. No constituye una verificación HTTP
+concurrente ni prueba reintentos automáticos de
+transacciones serializables.
+
+**Resultado:** criterios 02 y 07 aceptados.
+RES-008 permanece abierto, con 10/19 criterios aceptados.
 
 ## RES-009 - Definir zona horaria de negocio para reservas
 
