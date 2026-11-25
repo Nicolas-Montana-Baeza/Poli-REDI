@@ -1,4 +1,8 @@
-﻿<script setup>
+<script setup>
+import {
+  getResourceCapacity,
+  getResourceModeLabel
+} from '@/utils/reservationUx'
 import { computed, ref, watch } from 'vue'
 
 import DateTimePicker from './DateTimePicker.vue'
@@ -380,6 +384,14 @@ const reservationDateLabel = computed(() => {
     year: 'numeric'
   })
 })
+
+const selectedResourceCapacity = computed(() =>
+  getResourceCapacity(form.value.resource)
+)
+
+const selectedResourceModeLabel = computed(() =>
+  getResourceModeLabel(form.value.resource)
+)
 
 const reservationEndHour = computed(() => {
   const [hour, minute] = String(form.value.hour || '')
@@ -1052,6 +1064,68 @@ const handleClose = () => {
           @update="handleDateTimeUpdate"
         />
 
+        <!-- UX-001: revisión antes de confirmar -->
+        <section
+          v-if="form.resource?.id"
+          class="reservation-review"
+          aria-label="Resumen previo a confirmar la reserva"
+        >
+          <h3>Revisa tu reserva antes de confirmar</h3>
+
+          <dl class="reservation-review-grid">
+            <div>
+              <dt>Instalación</dt>
+              <dd>{{ form.resource.name }}</dd>
+            </div>
+
+            <div>
+              <dt>Modalidad</dt>
+              <dd>{{ selectedResourceModeLabel }}</dd>
+            </div>
+
+            <div v-if="selectedResourceCapacity !== null">
+              <dt>Capacidad máxima</dt>
+              <dd>{{ selectedResourceCapacity }} personas</dd>
+            </div>
+
+            <div>
+              <dt>Fecha</dt>
+              <dd>
+                {{ form.date ? reservationDateLabel : 'Por seleccionar' }}
+              </dd>
+            </div>
+
+            <div>
+              <dt>Horario completo</dt>
+              <dd>
+                {{
+                  form.hour && reservationEndHour
+                    ? `${form.hour} a ${reservationEndHour}`
+                    : 'Por seleccionar'
+                }}
+              </dd>
+            </div>
+
+            <div>
+              <dt>Duración</dt>
+              <dd>{{ form.durationMinutes }} minutos</dd>
+            </div>
+
+            <div v-if="selectedActivityName">
+              <dt>Actividad</dt>
+              <dd>{{ selectedActivityName }}</dd>
+            </div>
+          </dl>
+
+          <p
+            v-if="!form.date || !form.hour"
+            class="reservation-review-hint"
+          >
+            Completa fecha y horario para revisar la reserva.
+          </p>
+        </section>
+
+
         <div
           v-if="fieldErrors.date || fieldErrors.hour || fieldErrors.durationMinutes"
           class="field-errors"
@@ -1614,6 +1688,53 @@ const handleClose = () => {
 
   font-size: 14px;
   line-height: 1.45;
+}
+
+
+/* UX-001: resumen previo adaptable a móvil */
+.reservation-review {
+  margin: 16px 0;
+  padding: 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  min-width: 0;
+}
+
+.reservation-review h3 {
+  margin: 0 0 14px;
+  font-size: 1rem;
+  color: var(--color-text);
+}
+
+.reservation-review-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 14px;
+  margin: 0;
+}
+
+.reservation-review-grid > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.reservation-review dt {
+  margin-bottom: 4px;
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+}
+
+.reservation-review dd {
+  margin: 0;
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.reservation-review-hint {
+  margin: 12px 0 0;
+  color: var(--color-text-muted);
 }
 
 </style>
