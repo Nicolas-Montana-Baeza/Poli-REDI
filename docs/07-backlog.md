@@ -3253,7 +3253,7 @@ Mejorar `GET /api/resources` con filtros opcionales.
 
 Prioridad: P1
 Labels: `backend`, `reservas`, `feature`
-Estado sugerido: Ready for Codex
+Estado vigente (2026-11-25): CERRADO TECNICAMENTE LOCAL - 5/5 criterios
 
 ### Objetivo
 
@@ -3261,17 +3261,68 @@ Evitar que el frontend reciba todas las reservas cuando solo necesita un subconj
 
 ### Criterios de aceptacion
 
-- [ ] `GET /api/reservations` acepta filtro por fecha/rango.
+- [x] `GET /api/reservations` acepta filtro por fecha/rango.
 - [x] Permite filtrar por usuario autenticado.
-- [ ] Permite filtrar por estado.
-- [ ] Disponibilidad usa rango de fecha.
+- [x] Permite filtrar por estado.
+- [x] Disponibilidad usa rango de fecha.
 - [x] Mis Reservas usa usuario autenticado.
 
-### Resultado parcial
+### Resultado implementado
 
 - Se agrego `GET /api/reservations/mine` para reservas del usuario autenticado.
-- Falta agregar filtros por rango de fecha y estado.
+- Se incorporaron filtros opcionales por `date`, `from`, `to` y `status` en el listado administrativo.
 
+### Cierre técnico local — 25-11-2026
+
+<!-- API002-LOCAL-CLOSE-20261125 -->
+
+**Estado: DONE local — 5/5 criterios.**
+
+#### Contrato implementado
+
+- `GET /api/reservations` conserva `RequireAdmin()`.
+- `date` permite seleccionar un día de America/Santiago.
+- `from` y `to` utilizan intervalos semiabiertos.
+- Los rangos devuelven reservas que se solapan con ellos.
+- `status` admite PENDING, CONFIRMED, CANCELLED,
+  REJECTED y EXPIRED.
+- Los filtros son opcionales y combinables según contrato.
+- SQL parametrizado: los filtros no se interpolan.
+- `/api/reservations/mine` conserva el acceso personal.
+- Disponibilidad conserva la consulta por rango y
+  la protección de datos de terceros.
+
+#### Evidencia automatizada
+
+- Validación de filtros y estados: PASS.
+- HTTP 400 para parámetros inválidos: PASS.
+- Autorización con RequireAdmin: HTTP 401/403 PASS.
+- Regresión Go completa: PASS.
+- go vet ./... y go build ./...: PASS.
+- Regresión frontend: 150/150 PASS.
+- npm run build: PASS.
+- PostgreSQL 16 efímero: 9/9 subpruebas PASS.
+- Integración realizada con el repositorio Go real.
+- Contenedor temporal eliminado correctamente.
+
+#### Alcance y limitaciones
+
+La prueba PostgreSQL utilizó un esquema mínimo
+compatible con la consulta, no todas las migraciones.
+
+Las pruebas de autorización ejercitaron RequireAdmin
+con identidades de prueba; no constituyen validación
+end-to-end con Entra ID en Azure.
+
+AdminView, ReportsView y ReservationsView mantienen
+las consultas generales actuales para no alterar
+estadísticas ni ocultar reservas históricas.
+Los filtros nuevos quedan disponibles para consultas
+acotadas cuando las vistas lo requieran.
+
+No se alteraron bases institucionales, migraciones,
+Azure ni experimentos SEC-006 y REP-002.
+No constituye autorización para despliegue.
 ## API-003 - Usar usuario autenticado en operaciones protegidas
 
 Prioridad: P0
