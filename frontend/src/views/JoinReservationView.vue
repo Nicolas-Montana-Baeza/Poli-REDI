@@ -32,6 +32,25 @@ const canSearch = computed(() => {
   return normalizedJoinCode.value.length > 0 && !loading.value
 })
 
+const isGroupFull = computed(() => {
+  const capacity = Number(progress.value?.capacity)
+  const count = Number(progress.value?.participantCount)
+
+  return (
+    Number.isInteger(capacity) &&
+    capacity > 0 &&
+    Number.isInteger(count) &&
+    count >= capacity
+  )
+})
+
+const canJoinReservation = computed(() => (
+  progress.value !== null &&
+  progress.value.isMember !== true &&
+  !actionLoading.value &&
+  !isGroupFull.value
+))
+
 const reservationStatusLabel = computed(() => {
   return getReservationDisplayStatus(
     progress.value
@@ -82,6 +101,10 @@ const searchReservation = async () => {
 // Las respuestas de POST y DELETE contienen el progreso actualizado,
 // por lo que no necesitamos hacer un segundo GET después de cada acción.
 const joinReservation = async () => {
+  if (!canJoinReservation.value) {
+    return
+  }
+
   actionLoading.value = true
   errorMessage.value = ''
   successMessage.value = ''
@@ -193,6 +216,17 @@ const leaveReservation = async () => {
           :group-condition="progress.groupCondition"
         />
 
+        <p
+          v-if="isGroupFull && !progress.isMember"
+          class="message message--capacity"
+          role="status"
+        >
+          Esta reserva alcanzó su capacidad máxima
+          ({{ progress.participantCount }} de
+          {{ progress.capacity }} personas).
+          No es posible incorporarse por ahora.
+        </p>
+
         <div class="reservation-result__meta">
           <div>
             <span>Estado de reserva</span>
@@ -212,7 +246,7 @@ const leaveReservation = async () => {
             v-if="!progress.isMember"
             type="button"
             class="button button--primary"
-            :disabled="actionLoading"
+            :disabled="!canJoinReservation"
             @click="joinReservation"
           >
             {{ actionLoading ? 'Procesando...' : 'Unirme a la reserva' }}
@@ -423,4 +457,15 @@ const leaveReservation = async () => {
     width: 100%;
   }
 }
+
+.message--capacity {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px solid #fcd34d;
+  border-radius: var(--radius-md);
+  background: #fffbeb;
+  color: #92400e;
+  font-weight: 600;
+}
+
 </style>
