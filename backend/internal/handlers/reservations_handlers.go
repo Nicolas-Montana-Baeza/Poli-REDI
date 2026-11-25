@@ -14,7 +14,21 @@ import (
 )
 
 func GetReservations(c *fiber.Ctx) error {
-	reservations, err := services.GetReservations()
+	filters, err := parseReservationListFilters(
+		c.Query("date"),
+		c.Query("from"),
+		c.Query("to"),
+		c.Query("status"),
+	)
+	if err != nil {
+		return c.Status(fiber.StatusBadRequest).JSON(
+			fiber.Map{"error": err.Error()},
+		)
+	}
+
+	reservations, err := services.GetReservationsFiltered(
+		filters.From, filters.To, filters.Status,
+	)
 
 	if err != nil {
 		sec005LogInternalFailure("list_reservations", err)

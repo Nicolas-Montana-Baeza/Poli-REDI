@@ -1,8 +1,10 @@
 import api from './api'
 
 export const reservationsService = {
-  async getAll() {
-    const response = await api.get('/reservations')
+  async getAll(filters = {}) {
+    const response = await api.get('/reservations', {
+      params: filters
+    })
 
     return response.data
   },

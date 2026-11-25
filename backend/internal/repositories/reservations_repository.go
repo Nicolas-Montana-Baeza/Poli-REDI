@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"poli-redi-api/internal/businessclock"
@@ -159,7 +160,53 @@ func scanReservationRows(rows *sql.Rows) ([]models.Reservation, error) {
 }
 
 func GetAllReservations() ([]models.Reservation, error) {
-	rows, err := database.DB.QueryContext(context.Background(), `SELECT `+reservationColumns+reservationJoins+` ORDER BY r.start_time ASC`)
+	return GetAllReservationsFiltered(nil, nil, "")
+}
+
+// buildReservationListQuery construye SQL parametrizado.
+// Los rangos se interpretan como intervalos semiabiertos:
+// la reserva solapa el rango si end_time > from y start_time < to.
+func buildReservationListQuery(
+	from, to *time.Time,
+	status string,
+) (string, []any) {
+	query := `SELECT ` + reservationColumns + reservationJoins
+	args := make([]any, 0, 3)
+	clauses := make([]string, 0, 3)
+
+	if from != nil {
+		args = append(args, *from)
+		clauses = append(clauses,
+			fmt.Sprintf("r.end_time > $%d", len(args)))
+	}
+	if to != nil {
+		args = append(args, *to)
+		clauses = append(clauses,
+			fmt.Sprintf("r.start_time < $%d", len(args)))
+	}
+	if status != "" {
+		args = append(args, status)
+		clauses = append(clauses,
+			fmt.Sprintf("r.status = $%d", len(args)))
+	}
+
+	if len(clauses) > 0 {
+		query += " WHERE " + strings.Join(clauses, " AND ")
+	}
+	query += " ORDER BY r.start_time ASC"
+
+	return query, args
+}
+
+func GetAllReservationsFiltered(
+	from, to *time.Time,
+	status string,
+) ([]models.Reservation, error) {
+	query, args := buildReservationListQuery(from, to, status)
+
+	rows, err := database.DB.QueryContext(
+		context.Background(), query, args...,
+	)
 	if err != nil {
 		return nil, err
 	}

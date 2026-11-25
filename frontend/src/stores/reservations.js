@@ -48,13 +48,13 @@ export const useReservationsStore =
     }),
 
     actions: {
-      async fetchReservations() {
+      async fetchReservations(filters = {}) {
         this.loading = true
         this.loadingError = null
 
         try {
           this.reservations =
-            await reservationsService.getAll()
+            await reservationsService.getAll(filters)
         } catch (error) {
           this.reservations = []
           this.loadingError = getFriendlyReservationError(

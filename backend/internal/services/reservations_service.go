@@ -21,11 +21,20 @@ var (
 )
 
 func GetReservations() ([]models.Reservation, error) {
+	return GetReservationsFiltered(nil, nil, "")
+}
+
+// GetReservationsFiltered conserva el mantenimiento de reservas
+// y permite filtros opcionales para el listado administrativo.
+func GetReservationsFiltered(
+	from, to *time.Time,
+	status string,
+) ([]models.Reservation, error) {
 	if err := runReservationHousekeeping(); err != nil {
 		return nil, err
 	}
 
-	return repositories.GetAllReservations()
+	return repositories.GetAllReservationsFiltered(from, to, status)
 }
 
 func GetAvailabilityItems(from, to time.Time, userID int, isAdmin bool) ([]models.AvailabilityItem, error) {
