@@ -2003,6 +2003,53 @@ Esto permite que MVP posteriores implementen notificaciones por:
 
 Las reglas administrativas de politica siguen aplicandose prospectivamente a solicitudes nuevas salvo mecanismos excepcionales explicitamente definidos.
 
+### Evidencia incremental de deadline y concurrencia — 25-11-2026
+
+<!-- RES008-DEADLINE-PG16-20261125 -->
+
+**Commit de implementacion:** `b16a1ab`.
+
+**Estado del incremento:** validado localmente en PostgreSQL 16.15.
+RES-008 permanece abierto hasta completar los criterios restantes.
+
+#### Correcciones
+
+- Ventana de participacion inclusiva en el instante exacto del deadline.
+- Cancelacion automatica de `PENDING` bajo minimo solo despues
+  del deadline, en ambas variantes SQL.
+- Hora efectiva de decision mediante `clock_timestamp()`
+  despues de los bloqueos y lecturas de participacion.
+- Pruebas de limite temporal, vencimiento e idempotencia.
+
+#### Evidencia ejecutada
+
+- `go test ./... -count=1`: PASS.
+- `go vet ./...`: PASS.
+- `go build ./...`: PASS.
+- PostgreSQL 16.15 efimero, migraciones MVP2: PASS.
+- MVP2: cuatro pruebas de integracion PASS, cero SKIP.
+- MVP3: dos pruebas de integracion PASS, cero SKIP.
+- Transiciones `PENDING`, `CONFIRMED` y `AT_RISK`: PASS.
+- Vencimiento con y sin notificaciones: PASS.
+- Notificaciones de confirmacion, riesgo, recuperacion
+  y vencimiento: PASS segun las pruebas ejecutadas.
+- Espera real de `pg_advisory_xact_lock`: observada.
+- Hora de decision posterior al deadline: verificada.
+
+#### Alcance pendiente
+
+La prueba de bloqueo real ejercita el mismo advisory lock
+y helper temporal usados por `ChangeParticipation`, pero
+no realiza una incorporacion completa bloqueada y tardia.
+
+Permanecen pendientes la prueba integral de rechazo sin
+alterar conteo, otros criterios de RES-008 y la discrepancia
+normativa RF-022 sobre `CONFIRMED + AT_RISK`.
+
+La ejecucion MVP3 utilizo el esquema efimero inicializado
+para MVP2; no constituye validacion integral de todo MVP3
+ni certificacion de despliegue Azure.
+
 ## RES-009 - Definir zona horaria de negocio para reservas
 
 Prioridad: P0
