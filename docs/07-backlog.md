@@ -228,7 +228,7 @@ Dejar el MVP 1 lo mas estable, demostrable y defendible posible.
 - [x] Se ejecuta o documenta resultado de `go test ./...`.
 - [x] Se ejecuta o documenta resultado de `npm run build`.
 - [x] Se revisa que no haya referencias activas a PostgreSQL como tecnologia vigente.
-- [ ] Se revisa que no haya secretos, passwords ni tokens en documentacion versionada.
+- [x] Se revisa que no haya secretos, passwords ni tokens en documentacion versionada.
 
 ### Resultado parcial
 
@@ -248,6 +248,33 @@ Dejar el MVP 1 lo mas estable, demostrable y defendible posible.
 - `docs/10-guia-redeploy.md`
 - `backend/.env.example`
 - `frontend/.env.example`
+
+### Cierre de seguridad documental — 25-11-2026
+
+<!-- BACK004-SECURITY-CLOSE-20261125 -->
+
+**Estado: DONE — 8/8 criterios aprobados.**
+
+Evidencia:
+
+- Se inspeccionaron 36 archivos versionados de `docs/`.
+- Se identificó una URL PostgreSQL con contraseña.
+- Se confirmó que la contraseña era exclusivamente
+  ficticia y nunca se utilizó operativamente.
+- Se reemplazó el valor por un marcador explícito.
+- Corrección registrada en el commit `6a8d303`.
+- El escaneo posterior no encontró coincidencias
+  en los patrones de secretos comprobados.
+
+**Alcance:** revisión de documentación actual bajo
+`docs/`, utilizando patrones definidos. No equivale
+a una auditoría exhaustiva de secretos del repositorio
+ni de todo el historial Git.
+
+No fue necesario rotar credenciales operativas.
+
+El cierre no modifica infraestructura ni autoriza
+cambios en el entorno desplegado.
 
 ## BACK-005 - Checklist de demo tecnica MVP 1
 
