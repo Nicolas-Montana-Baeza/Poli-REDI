@@ -248,7 +248,7 @@ func expirePendingGroupReservations(
 				  - make_interval(
 						mins => policy.confirmation_deadline_minutes
 					)
-				  <= $1
+				  < $1
 			  AND (
 				SELECT COUNT(*)
 				FROM participants participant
@@ -286,7 +286,7 @@ func expirePendingGroupReservations(
 				  - make_interval(
 						mins => policy.confirmation_deadline_minutes
 					)
-				  <= $1
+				  < $1
 			  AND (
 				SELECT COUNT(*)
 				FROM participants participant

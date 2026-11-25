@@ -22,7 +22,7 @@ const (
 // participantConfirmationWindowOpen aplica un único límite temporal para
 // altas en reservas grupales, independientemente de si la reserva aún está
 // PENDING o ya alcanzó CONFIRMED. En el instante exacto del deadline la
-// ventana ya está cerrada.
+// ventana sigue abierta; se cierra inmediatamente después.
 func participantConfirmationWindowOpen(
 	now time.Time,
 	startTime time.Time,
@@ -32,21 +32,22 @@ func participantConfirmationWindowOpen(
 		-time.Duration(confirmationDeadlineMinutes) * time.Minute,
 	)
 
-	return now.Before(deadline)
+	return !now.After(deadline)
 }
 
 // participantTransition calcula el cambio de participación sin tocar la BD.
 //
 // Regla principal MVP2:
 //
-//   PENDING + alcanza mínimo -> CONFIRMED
+//	PENDING + alcanza mínimo -> CONFIRMED
 //
 // Una reserva que ya fue CONFIRMED NO vuelve automáticamente a PENDING
 // si posteriormente baja del mínimo.
 //
 // En ese caso:
-//   reservation.status = CONFIRMED
-//   group condition     = AT_RISK
+//
+//	reservation.status = CONFIRMED
+//	group condition     = AT_RISK
 //
 // Las infracciones por retiro tardío o grupo bajo mínimo se implementarán
 // posteriormente como eventos separados.

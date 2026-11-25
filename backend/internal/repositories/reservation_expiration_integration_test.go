@@ -259,10 +259,24 @@ func TestExpirePendingGroupReservationsIntegration(t *testing.T) {
 		-time.Duration(confirmationDeadlineMinutes) * time.Minute,
 	)
 
-	affected, err := expirePendingGroupReservations(
+	// El último instante permitido no cancela.
+	affectedAtDeadline, boundaryErr := expirePendingGroupReservations(
 		ctx,
 		tx,
 		deadline,
+	)
+	if boundaryErr != nil {
+		t.Fatalf("check exact deadline: %v", boundaryErr)
+	}
+	if affectedAtDeadline != 0 {
+		t.Fatalf("expired at inclusive deadline: %d", affectedAtDeadline)
+	}
+
+	// El vencimiento ocurre después del límite.
+	affected, err := expirePendingGroupReservations(
+		ctx,
+		tx,
+		deadline.Add(time.Millisecond),
 	)
 	if err != nil {
 		t.Fatalf("expire pending group reservation: %v", err)
@@ -300,7 +314,7 @@ func TestExpirePendingGroupReservationsIntegration(t *testing.T) {
 		)
 	}
 
-	affected, err = expirePendingGroupReservations(ctx, tx, deadline)
+	affected, err = expirePendingGroupReservations(ctx, tx, deadline.Add(time.Millisecond))
 	if err != nil {
 		t.Fatalf("repeat expiration: %v", err)
 	}

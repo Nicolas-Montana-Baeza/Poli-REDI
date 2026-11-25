@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-func TestParticipantConfirmationWindowClosesAtDeadline(
+func TestParticipantConfirmationWindowIncludesDeadline(
 	t *testing.T,
 ) {
 	startTime := time.Date(
@@ -30,12 +30,12 @@ func TestParticipantConfirmationWindowClosesAtDeadline(
 		t.Fatal("window should remain open immediately before deadline")
 	}
 
-	if participantConfirmationWindowOpen(
+	if !participantConfirmationWindowOpen(
 		deadline,
 		startTime,
 		60,
 	) {
-		t.Fatal("window should close at the exact deadline")
+		t.Fatal("window should remain open at the exact deadline")
 	}
 
 	if participantConfirmationWindowOpen(

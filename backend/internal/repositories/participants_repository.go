@@ -380,8 +380,7 @@ func ChangeParticipation(
 				p.minimum_participants
 			),
 			p.confirmation_deadline_minutes,
-			p.late_withdrawal_minutes,
-			CURRENT_TIMESTAMP
+			p.late_withdrawal_minutes
 
 		FROM reservations r
 
@@ -405,7 +404,6 @@ func ChangeParticipation(
 		&minimum,
 		&confirmationDeadlineMinutes,
 		&lateWithdrawalMinutes,
-		&dbNow,
 	)
 
 	if errors.Is(err, sql.ErrNoRows) {
@@ -415,24 +413,6 @@ func ChangeParticipation(
 
 	if err != nil {
 		return models.ReservationProgress{}, err
-	}
-
-	// Después del comienzo de la reserva ya no puede modificarse
-	// la composición del grupo.
-	if !startTime.After(dbNow) {
-		return models.ReservationProgress{},
-			ErrParticipationWindowClosed
-	}
-
-	// El mismo deadline rige para altas y retiros en reservas PENDING y
-	// CONFIRMED. Alcanzar el mínimo no amplía ni acorta la ventana de cambios.
-	if !participantConfirmationWindowOpen(
-		dbNow,
-		startTime,
-		confirmationDeadlineMinutes,
-	) {
-		return models.ReservationProgress{},
-			ErrParticipationWindowClosed
 	}
 
 	// ---------------------------------------------------------------------
@@ -584,6 +564,24 @@ func ChangeParticipation(
 	}
 
 	// ---------------------------------------------------------------------
+	// El tiempo de decisión se consulta después
+	// de adquirir los bloqueos relevantes.
+	// CURRENT_TIMESTAMP sería el inicio de la
+	// transacción y podría quedar obsoleto.
+	dbNow, err = participantDecisionNow(ctx, tx)
+	if err != nil {
+		return models.ReservationProgress{}, err
+	}
+	if !startTime.After(dbNow) ||
+		!participantConfirmationWindowOpen(
+			dbNow,
+			startTime,
+			confirmationDeadlineMinutes,
+		) {
+		return models.ReservationProgress{},
+			ErrParticipationWindowClosed
+	}
+
 	// Regla pura de negocio.
 	// ---------------------------------------------------------------------
 
@@ -995,4 +993,21 @@ func GetReservationParticipants(
 	}
 
 	return participants, nil
+}
+
+// participantDecisionNow obtiene la hora efectiva de PostgreSQL.
+// Debe invocarse después de los bloqueos relevantes para evitar
+// decisiones basadas en el inicio de una transacción demorada.
+func participantDecisionNow(
+	ctx context.Context,
+	tx *sql.Tx,
+) (time.Time, error) {
+	var now time.Time
+
+	err := tx.QueryRowContext(
+		ctx,
+		`SELECT clock_timestamp()`,
+	).Scan(&now)
+
+	return now, err
 }
