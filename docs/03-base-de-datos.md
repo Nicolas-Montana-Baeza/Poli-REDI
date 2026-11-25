@@ -726,3 +726,27 @@ auditoría funcional con la cadena vigente y validación
 del proceso de reinstalación sobre volúmenes existentes.
 
 El cierre de estos controles no autoriza un despliegue.
+
+### INFRA-007 — Validación final de permisos MVP4
+
+<!-- INFRA007-FINAL-LOCAL-20261125 -->
+
+El 25-11-2026 se ejecutaron satisfactoriamente,
+contra PostgreSQL 16 efímero con las migraciones
+0001–0029, los siguientes tests Go de integración:
+
+- `TestSEC006ExecutorRealPostgresIntegration`: PASS.
+- `TestSEC006UserPrivilegesPostgresIntegration`: PASS.
+
+Se verificaron restricciones administrativas,
+separación del ejecutor y generación atómica de
+auditorías para cambios de rol y bloqueo.
+
+**Alcance:** esquema MVP4 con SEC-006.
+
+El bootstrap MVP3 independiente conserva privilegios
+históricos más amplios sobre `users`; no se declara
+equivalente al modelo endurecido de MVP4.
+
+La validación fue local y no modificó PostgreSQL
+persistente ni habilitó el despliegue operativo.

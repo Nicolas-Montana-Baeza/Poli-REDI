@@ -4212,7 +4212,7 @@ una base nueva mediante el instalador de desarrollo.
 - [x] Validar las dependencias entre migraciones.
 - [x] Preparar bootstrap MVP3 reproducible en entorno efimero.
 - [x] Verificar comportamiento ante datos existentes.
-- [ ] Comprobar permisos del rol runtime y auditorias.
+- [x] Comprobar permisos del rol runtime y auditorias.
 - [x] Documentar respaldo y procedimiento de recuperacion.
 - [x] Evitar recrear o eliminar volumenes existentes.
 - [x] No modificar la base del prototipo durante pruebas efimeras.
@@ -4264,6 +4264,47 @@ El entorno operativo no fue modificado.
 de datos. No se acredita una actualización de esquema
 sobre una base heredada ni se autoriza ejecutar
 migraciones en infraestructura persistente.
+
+
+
+### Cierre técnico local — 25-11-2026
+
+<!-- INFRA007-FINAL-LOCAL-20261125 -->
+
+**Estado actualizado: 8/8 criterios verificados
+para el alcance técnico local.**
+
+Evidencia acumulada:
+
+- Bootstrap MVP3: PASS.
+- Secuencia 0001–0029: 31/31 scripts PASS.
+- Respaldo y restauración PostgreSQL: PASS.
+- Conservación y reutilización de volumen: PASS.
+- Restricción ACL de auditorías: PASS.
+- Compatibilidad MVP3 / SEC-006 de PG16_0029: PASS.
+- TestSEC006ExecutorRealPostgresIntegration: PASS.
+- TestSEC006UserPrivilegesPostgresIntegration: PASS.
+
+Las pruebas Go verificaron operaciones administrativas
+autorizadas, auditoría atómica y rechazo de escrituras
+privilegiadas desde el runtime.
+
+**Limitación documentada:** el bootstrap MVP3 aislado
+conserva permisos históricos amplios sobre `users`.
+La protección de columnas administrativas y el modelo
+de ejecutor separado corresponden a la cadena completa
+SEC-006 / MVP4.
+
+**Restricciones operativas:**
+
+- Ninguna migración se aplicó al PostgreSQL persistente.
+- No se modificaron los volúmenes operativos.
+- El cierre no autoriza despliegue institucional.
+- La migración de datos heredados a una instancia
+  operativa requiere procedimiento y autorización
+  independientes.
+- SEC-006 mantiene sus pendientes de coordinación
+  segura y despliegue.
 
 
 ### Referencias
