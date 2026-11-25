@@ -98,6 +98,8 @@ install_files() {
     install -m 0644 "${repository_root}/database/postgres/migrations/PG16_0013_mvp3_occurrence_revisions.sql" "${runtime_dir}/140_mvp3_occurrence_revisions.sql"
     install -m 0644 "${repository_root}/database/postgres/migrations/PG16_0014_mvp3_user_access_audit.sql" "${runtime_dir}/150_mvp3_user_access_audit.sql"
     install -m 0644 "${repository_root}/database/postgres/migrations/PG16_0015_mvp3_user_role_audit.sql" "${runtime_dir}/160_mvp3_user_role_audit.sql"
+    # INFRA-007: endurecimiento independiente de SEC-006/REP-002.
+    install -m 0644 "${repository_root}/database/postgres/migrations/PG16_0029_infra007_audit_acl.sql" "${runtime_dir}/170_mvp3_audit_acl.sql"
 
     systemctl --user daemon-reload
     printf 'Quadlet instalado. Variables de la API: %s\n' "${backend_env}"
