@@ -1,5 +1,6 @@
 ﻿<script setup>
 import ResourceTimeline from './ResourceTimeline.vue'
+import { availabilityLegend } from '@/utils/reservationUx'
 import { getReservationDateKey } from '@/utils/reservationTime'
 import {
   RESERVATION_CLOSING_HOUR,
@@ -114,6 +115,34 @@ const handleReservationFocused = (reservationId) => {
 
     </div>
 
+    <!-- UX-001: leyenda de estados -->
+    <div
+      class="availability-legend"
+      role="group"
+      aria-label="Leyenda de disponibilidad"
+    >
+      <span
+        v-for="item in availabilityLegend"
+        :key="item.key"
+        class="legend-item"
+      >
+        <span
+          class="legend-swatch"
+          :class="`legend-${item.key}`"
+          aria-hidden="true"
+        />
+        {{ item.label }}
+      </span>
+    </div>
+
+    <p
+      v-if="resources.length > 1"
+      class="mobile-focus-hint"
+    >
+      En móvil, utiliza el filtro Recurso para ver
+      una instalación a la vez.
+    </p>
+
     <!-- EMPTY -->
     <div
       v-if="resources.length === 0"
@@ -126,6 +155,7 @@ const handleReservationFocused = (reservationId) => {
     <div
       v-else
       class="timelines-wrapper"
+      :class="{ 'single-resource': resources.length === 1 }"
     >
 
       <ResourceTimeline
@@ -243,4 +273,93 @@ const handleReservationFocused = (reservationId) => {
     gap: 16px;
   }
 }
+
+/* UX-001: leyenda alineada con los bloques reales */
+.availability-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.legend-item {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.legend-swatch {
+  display: inline-block;
+  flex: 0 0 13px;
+  width: 13px;
+  height: 13px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+}
+
+.legend-available {
+  background: #dcfce7;
+  border-color: #86efac;
+}
+
+.legend-reserved {
+  background: #d8e8ff;
+  border-color: #a9c9ff;
+}
+
+.legend-blocked {
+  background: #fee2e2;
+  border-color: #fca5a5;
+}
+
+.legend-maintenance {
+  background: #fef3c7;
+  border-color: #fcd34d;
+}
+
+.legend-institutional {
+  background: #ffedd5;
+  border-color: #fb923c;
+}
+
+.mobile-focus-hint {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .schedule-section {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .mobile-focus-hint {
+    display: block;
+    margin: 0;
+    font-size: 13px;
+    color: var(--color-text-muted);
+  }
+
+  .timelines-wrapper.single-resource {
+    gap: 0;
+    min-width: 0;
+    width: 100%;
+    overflow-x: visible;
+    padding-inline: 0;
+  }
+
+  .timelines-wrapper.single-resource :deep(.resource-timeline) {
+    flex: 1 1 0%;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
 </style>

@@ -5,6 +5,7 @@ import {
   getReservationStartMinutes
 } from '@/utils/reservationTime'
 import { focusReservationBlock } from '@/utils/reservationFocus'
+import { getAvailabilityCategory } from '@/utils/reservationUx'
 
 const props = defineProps({
   reservation: {
@@ -80,21 +81,24 @@ const isCompact = computed(() => {
   return duration.value < 60
 })
 
+const availabilityCategory = computed(() =>
+  getAvailabilityCategory(props.reservation)
+)
+
 const statusClass = computed(() => {
-  if (
-    props.reservation.type === 'blocked' ||
-    props.reservation.isAvailabilityBlock
-  ) {
+  if (availabilityCategory.value === 'maintenance') {
+    return 'maintenance'
+  }
+
+  if (availabilityCategory.value === 'blocked') {
     return 'blocked'
   }
 
-  if (props.reservation.isWorkshop ||
-      props.reservation.activityType === 'WORKSHOP') {
-    return 'workshop'
-  }
-
-  if (props.reservation.isScheduledActivity) {
-    return 'scheduled'
+  if (availabilityCategory.value === 'institutional') {
+    return (
+      props.reservation.isWorkshop ||
+      props.reservation.activityType === 'WORKSHOP'
+    ) ? 'workshop' : 'scheduled'
   }
 
   if (props.reservation.status === 'PENDING') {
@@ -111,6 +115,21 @@ const statusClass = computed(() => {
 
   return 'confirmed'
 })
+
+const blockActionLabel = computed(() => {
+  switch (availabilityCategory.value) {
+    case 'maintenance':
+      return 'Ver mantención'
+    case 'blocked':
+      return 'Ver bloqueo'
+    case 'institutional':
+      return 'Ver actividad institucional'
+    default:
+      return props.reservation.status === 'PENDING'
+        ? 'Ver reserva pendiente'
+        : 'Ver reserva'
+  }
+})
 </script>
 
 <template>
@@ -123,7 +142,7 @@ const statusClass = computed(() => {
       { compact: isCompact }
     ]"
     :style="blockStyle"
-    :aria-label="`${statusClass === 'blocked' ? 'Ver bloqueo' : 'Ver reserva'} ${reservationTitle}`"
+    :aria-label="`${blockActionLabel} ${reservationTitle}`"
     @click.stop="emit('select', reservation)"
   >
     <strong>
@@ -246,9 +265,15 @@ const statusClass = computed(() => {
 }
 
 .blocked {
-  background: #ffedd5;
-  color: #9a3412;
-  border-color: #fdba74;
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #fca5a5;
+}
+
+.maintenance {
+  background: #fef3c7;
+  color: #92400e;
+  border-color: #fcd34d;
 }
 
 .cancelled {

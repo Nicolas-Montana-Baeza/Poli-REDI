@@ -30,3 +30,35 @@ export function getResourceCapacity(resource) {
 
   return capacity
 }
+
+// UX-001: categorías visibles de disponibilidad.
+// MAINTENANCE se recibe en activityType para bloqueos.
+export function getAvailabilityCategory(item) {
+  const isBlock =
+    item?.type === 'blocked' ||
+    item?.isAvailabilityBlock === true
+
+  if (isBlock) {
+    return String(item?.activityType || '').toUpperCase() === 'MAINTENANCE'
+      ? 'maintenance'
+      : 'blocked'
+  }
+
+  if (
+    item?.isScheduledActivity === true ||
+    item?.isWorkshop === true ||
+    String(item?.activityType || '').toUpperCase() === 'WORKSHOP'
+  ) {
+    return 'institutional'
+  }
+
+  return 'reserved'
+}
+
+export const availabilityLegend = Object.freeze([
+  { key: 'available', label: 'Disponible' },
+  { key: 'reserved', label: 'Reservado' },
+  { key: 'blocked', label: 'Bloqueo' },
+  { key: 'maintenance', label: 'Mantención' },
+  { key: 'institutional', label: 'Actividad institucional' }
+])
