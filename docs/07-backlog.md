@@ -1541,9 +1541,9 @@ Despues de autenticarse con Microsoft, MSAL podia devolver al usuario a `/login?
 
 ### Criterios de aceptacion
 
-- [ ] El callback de Microsoft termina en la ruta interna solicitada o en `/`.
-- [ ] Nunca se conserva `/login`, `/auth/callback` ni `/blocked` como destino posterior al login.
-- [ ] Un usuario autenticado que abre `/login` es redirigido automaticamente.
+- [x] El callback de Microsoft termina en la ruta interna solicitada o en `/`.
+- [x] Nunca se conserva `/login`, `/auth/callback` ni `/blocked` como destino posterior al login.
+- [x] Un usuario autenticado que abre `/login` es redirigido automaticamente.
 - [ ] El flujo funciona en Azure Static Web Apps con un usuario real de Entra ID.
 
 ### Resultado parcial
@@ -1562,6 +1562,40 @@ Despues de autenticarse con Microsoft, MSAL podia devolver al usuario a `/login?
 - `frontend/src/views/AuthCallbackView.vue`
 
 ---
+
+### Validacion tecnica local — 25-11-2026
+
+<!-- AUTH005-LOCAL-20261125 -->
+
+**Estado vigente: 3/4 criterios verificados localmente.**
+
+Se verifico mediante pruebas automatizadas:
+
+- Retorno a rutas internas con query y fragmentos.
+- Destino `/` cuando no existe ruta guardada.
+- Rechazo de `/login`, `/auth/callback` y `/blocked`.
+- Rechazo de destinos externos o relativos inseguros.
+- Recuperacion de cuenta y perfil en callback simulado.
+- Eliminacion de `redirectAfterLogin` tras el callback.
+- Redireccion a `/blocked` ante HTTP 403.
+- Presentacion de error cuando falla el callback.
+- Redireccion automatica de `/login` para sesiones activas,
+  cubierta por las pruebas existentes del router.
+
+**Evidencia:**
+
+- Commit `b52c95b`: pruebas dedicadas AUTH-005.
+- Regresion frontend y compilacion Vite: PASS.
+- Sin cambios en MSAL, Entra ID ni servicios funcionales.
+
+**Pendiente:** desplegar o verificar la version correspondiente
+en Azure Static Web Apps y completar una autenticacion real
+con una cuenta institucional de Entra ID, comprobando
+destino solicitado, retorno al inicio y ausencia de bucles.
+
+Las pruebas locales utilizan simulaciones de servicios:
+no equivalen a una prueba end-to-end en Azure.
+AUTH-005 permanece abierto hasta contar con dicha evidencia.
 
 # Hito 3 - Disponibilidad y reservas
 
