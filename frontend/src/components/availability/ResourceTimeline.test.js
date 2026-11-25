@@ -138,3 +138,72 @@ describe('BACK-020: interacción del calendario', () => {
     }
   )
 })
+
+describe('BACK-020: navegación por teclado', () => {
+  it.each(['RESERVABLE', 'OPEN_USE'])(
+    'permite seleccionar las 10:00 en %s',
+    async (mode) => {
+      const wrapper = mountResource({
+        ...baseResource,
+        reservationMode: mode
+      })
+
+      const input = wrapper.get('.keyboard-hour')
+      const button = wrapper.get(
+        '.keyboard-booking button'
+      )
+
+      expect(input.attributes('type')).toBe('time')
+      expect(button.attributes('type')).toBe('button')
+      expect(input.attributes('min')).toBe('08:00')
+      expect(input.attributes('step')).toBe('900')
+
+      await input.setValue('10:00')
+      await button.trigger('click')
+
+      expect(wrapper.emitted('slot-selected')?.[0]?.[0])
+        .toEqual(expect.objectContaining({
+          hour: '10:00'
+        }))
+
+      wrapper.unmount()
+    }
+  )
+
+  it.each(['ADMIN_ONLY', 'INFORMATIVE'])(
+    'no ofrece selección de teclado en %s',
+    (mode) => {
+      const wrapper = mountResource({
+        ...baseResource,
+        reservationMode: mode
+      })
+
+      expect(
+        wrapper.find('.keyboard-booking').exists()
+      ).toBe(false)
+
+      expect(
+        wrapper.get('.timeline').attributes('aria-disabled')
+      ).toBe('true')
+
+      wrapper.unmount()
+    }
+  )
+
+  it('rechaza una hora anterior a la jornada', async () => {
+    const wrapper = mountResource(baseResource)
+
+    await wrapper.get('.keyboard-hour').setValue('07:00')
+    await wrapper.get(
+      '.keyboard-booking button'
+    ).trigger('click')
+
+    expect(wrapper.emitted('slot-selected'))
+      .toBeUndefined()
+
+    expect(wrapper.get('[role="alert"]').text())
+      .toContain('dentro de la jornada')
+
+    wrapper.unmount()
+  })
+})

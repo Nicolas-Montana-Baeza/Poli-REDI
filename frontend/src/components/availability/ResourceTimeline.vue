@@ -1,4 +1,5 @@
 <script setup>
+import { ref } from 'vue'
 import { computed, nextTick, watch } from 'vue'
 
 import ReservationBlock from './ReservationBlock.vue'
@@ -393,6 +394,61 @@ const handleTimelineClick = (event) => {
   })
 }
 
+/* BACK-020: alternativa nativa para navegación por teclado */
+const keyboardHour = ref(
+  formatMinuteToHour(props.startHour * 60)
+)
+const keyboardError = ref('')
+
+const handleKeyboardSelect = () => {
+  keyboardError.value = ''
+
+  if (props.resource.bookingEnabled === false) {
+    return
+  }
+
+  const match = String(keyboardHour.value || '')
+    .match(/^([01]\d|2[0-3]):([0-5]\d)$/)
+
+  if (!match) {
+    keyboardError.value = 'Selecciona una hora válida dentro de la jornada.'
+    return
+  }
+
+  const minuteOfDay =
+    Number(match[1]) * 60 + Number(match[2])
+
+  const firstMinute = props.startHour * 60
+  const lastMinute = props.endHour * 60
+  const interval = Number(props.slotIntervalMinutes)
+
+  if (
+    !Number.isFinite(interval) ||
+    interval <= 0 ||
+    minuteOfDay < firstMinute ||
+    minuteOfDay >= lastMinute ||
+    (minuteOfDay - firstMinute) % interval !== 0
+  ) {
+    keyboardError.value =
+      'Selecciona un horario dentro de la jornada y sus intervalos.'
+    return
+  }
+
+  if (
+    isPastMinute(minuteOfDay) ||
+    isMinuteReserved(minuteOfDay)
+  ) {
+    keyboardError.value =
+      'El horario seleccionado no está disponible.'
+    return
+  }
+
+  emit('slot-selected', {
+    resource: props.resource,
+    hour: formatMinuteToHour(minuteOfDay)
+  })
+}
+
 const statusLabel = (status) => {
   switch (status) {
     case 'available':
@@ -476,8 +532,50 @@ const modeLabel = (mode) => {
       {{ resource.bookingReason || 'No disponible' }}
     </p>
 
+    <details
+      v-if="resource.bookingEnabled !== false"
+      class="keyboard-booking"
+    >
+      <summary>Elegir horario con teclado</summary>
+
+      <div class="keyboard-booking-controls">
+        <label :for="`keyboard-hour-${resource.id}`">
+          Hora de inicio
+        </label>
+
+        <input
+          :id="`keyboard-hour-${resource.id}`"
+          v-model="keyboardHour"
+          class="keyboard-hour"
+          type="time"
+          :min="formatMinuteToHour(startHour * 60)"
+          :max="formatMinuteToHour(
+            endHour * 60 - slotIntervalMinutes
+          )"
+          :step="slotIntervalMinutes * 60"
+          @change="keyboardError = ''"
+        />
+
+        <button
+          type="button"
+          @click="handleKeyboardSelect"
+        >
+          Seleccionar horario
+        </button>
+      </div>
+
+      <p
+        v-if="keyboardError"
+        class="keyboard-booking-error"
+        role="alert"
+      >
+        {{ keyboardError }}
+      </p>
+    </details>
+
     <div
       class="timeline"
+      role="group"
       :class="{ 'booking-disabled': resource.bookingEnabled === false }"
       :aria-disabled="resource.bookingEnabled === false"
       :aria-label="resource.bookingEnabled === false
@@ -792,6 +890,43 @@ const modeLabel = (mode) => {
   margin: 8px 0;
   color: #9a3412;
   font-size: 13px;
+  font-weight: 600;
+}
+
+.keyboard-booking {
+  margin: 10px 0;
+  padding: 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+}
+
+.keyboard-booking summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.keyboard-booking-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.keyboard-booking input,
+.keyboard-booking button {
+  min-height: 40px;
+  padding: 8px;
+  font: inherit;
+}
+
+.keyboard-booking :focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 3px;
+}
+
+.keyboard-booking-error {
+  color: #9a3412;
   font-weight: 600;
 }
 
