@@ -74,6 +74,76 @@ Por estas razones no se debe importar el iCal completo sin depuracion. Antes de 
 4. Confirmar la fecha y hora oficial de congelamiento.
 5. Generar una carga idempotente solo con las ocurrencias aprobadas.
 
+
+## Revisión de vigencia — 25-11-2026
+
+<!-- OPS001-READINESS-20261125 -->
+
+### Estado del inventario histórico
+
+El inventario recibido el 14-07-2026 y la expansión
+de 217 ocurrencias hasta el 30-09-2026 corresponden
+a evidencia histórica.
+
+No se ha comprobado que esos eventos sigan siendo
+relevantes para la operación actual. Tampoco existe
+un inventario actualizado de reservas futuras.
+
+Los 14 solapamientos históricos no constituyen
+por sí mismos un listado vigente de conflictos.
+
+La fecha de preparación 14-07-2026 no es una fecha
+de congelamiento operativo autorizada.
+
+### Matriz de equivalencias pendiente de aprobación
+
+| Calendario legado | Recurso propuesto | Validación | Exportación actual |
+| --- | --- | --- | --- |
+| CANCHA 1 - 2026 | Cancha 1 | Pendiente | Pendiente |
+| CANCHA 2 - 2026 | Cancha 2 | Pendiente | Pendiente |
+| CANCHA 3 - 2026 | Cancha 3 | Pendiente | Pendiente |
+| SALA MULTIUSO - 2026 | Sala Multiuso | Pendiente | Pendiente |
+| SALA DE MUSCULACION | Gimnasio | Pendiente | Pendiente |
+
+Confirmar además si Muro de Escalada, Sala Spinning
+y Piscina utilizaron calendarios independientes.
+
+### Preparación obligatoria del corte
+
+- [ ] Obtener exportaciones actuales de los calendarios.
+- [ ] Definir y aprobar el período futuro que se migrará.
+- [ ] Confirmar equivalencias con recursos existentes.
+- [ ] Identificar responsables institucionales.
+- [ ] Expandir recurrencias y excepciones actualizadas.
+- [ ] Excluir talleres ya registrados por fuente oficial.
+- [ ] Resolver duplicados y conflictos actuales.
+- [ ] Preparar una carga idempotente en entorno de prueba.
+- [ ] Comparar disponibilidad antes y después de la carga.
+- [ ] Aprobar fecha y hora futura de congelamiento.
+- [ ] Preparar comunicación y procedimiento de contingencia.
+- [ ] Obtener autorización formal de ejecución.
+
+### Condiciones GO / NO-GO
+
+**GO:** solamente cuando exista inventario vigente,
+equivalencias aprobadas, conflictos resueltos,
+carga de prueba conciliada, responsables designados,
+comunicación preparada y autorización institucional.
+
+**NO-GO:** si falta cualquiera de las condiciones
+anteriores o si ambos sistemas pueden aceptar
+reservas sin un mecanismo operativo de control.
+
+No ejecutar importaciones, congelamientos,
+modificaciones de permisos de Google Calendar ni
+actualizaciones de PostgreSQL operativo durante
+esta etapa documental.
+
+El procedimiento de reversión debe contemplar
+la suspensión de nuevas operaciones, conciliación
+de reservas ya ingresadas y recuperación controlada
+sin borrar registros confirmados.
+
 ## Estrategia recomendada
 
 ### 1. Inventario

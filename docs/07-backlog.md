@@ -3950,6 +3950,28 @@ Definir y ejecutar un plan minimo para mover la operacion desde Google Calendar 
 - La expansion preliminar produjo 217 ocurrencias futuras y detecto 14 solapamientos heredados, ademas de talleres duplicados respecto de la planilla oficial.
 - La carga de eventos y el congelamiento del legado siguen pendientes; no se ha ejecutado importacion sobre Azure SQL.
 
+
+### Actualización operativa — 25-11-2026
+
+<!-- OPS001-READINESS-20261125 -->
+
+**Estado: preparación del corte pendiente.**
+
+El inventario iCal de julio de 2026 es histórico.
+Las 217 ocurrencias corresponden al período
+14-07-2026 a 30-09-2026 y no acreditan reservas
+futuras vigentes al 25-11-2026.
+
+El mapeo de cinco calendarios es preliminar.
+Los 14 solapamientos identificados deben
+reevaluarse con exportaciones actuales.
+
+Se incorporó al plan una matriz de equivalencias,
+controles de preparación y condiciones GO / NO-GO.
+
+No se ha autorizado importación, congelamiento
+de Google Calendar ni despliegue operativo.
+
 ### Archivos relevantes
 
 - `docs/11-plan-corte-google-calendar.md`
