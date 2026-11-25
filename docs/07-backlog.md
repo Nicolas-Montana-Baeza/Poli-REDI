@@ -3583,7 +3583,7 @@ Agregar pruebas o checklist automatizado para pantallas criticas.
 
 Prioridad: P1
 Labels: `frontend`, `ux`, `reservas`, `disponibilidad`
-Estado sugerido: Ready for Codex
+Estado vigente: DONE técnico local (25-11-2026, 7/7 criterios)
 
 ### Contexto
 
@@ -3595,13 +3595,91 @@ Mejorar claridad, control y confianza durante seleccion de horario, creacion y c
 
 ### Criterios de aceptacion
 
-- [ ] La seleccion de horario usa intervalos consistentes de 15 o 30 minutos.
-- [ ] El usuario ve el rango final completo antes de confirmar.
-- [ ] La UI muestra capacidad del recurso cuando exista.
-- [ ] Participantes se validan contra capacidad cuando corresponda.
-- [ ] Modos de reserva se muestran con etiquetas humanas, no codigos tecnicos.
-- [ ] Existe leyenda visual para disponibilidad, reservado, bloqueo, mantencion y actividad institucional.
-- [ ] La experiencia movil permite enfocarse en un recurso sin desplazamiento horizontal excesivo.
+- [x] La seleccion de horario usa intervalos consistentes de 15 o 30 minutos.
+- [x] El usuario ve el rango final completo antes de confirmar.
+- [x] La UI muestra capacidad del recurso cuando exista.
+- [x] Participantes se validan contra capacidad cuando corresponda.
+- [x] Modos de reserva se muestran con etiquetas humanas, no codigos tecnicos.
+- [x] Existe leyenda visual para disponibilidad, reservado, bloqueo, mantencion y actividad institucional.
+- [x] La experiencia movil permite enfocarse en un recurso sin desplazamiento horizontal excesivo.
+
+### Cierre técnico local — 25-11-2026
+
+<!-- UX001-LOCAL-CLOSE-20261125 -->
+
+**Resultado: DONE técnico local — 7/7 criterios.**
+
+#### Cambios implementados
+
+1. Selección horaria mediante intervalos de 15 o 30 minutos.
+   Las nuevas publicaciones de políticas rechazan otros valores
+   tanto en frontend como en backend.
+
+2. Formulario de reserva con resumen previo completo:
+   recurso, modalidad, capacidad, fecha, horario de inicio,
+   horario de término y duración.
+
+3. Capacidad del recurso visible cuando está definida
+   correctamente.
+
+4. Validación preventiva de cupos grupales.
+   Se deshabilita la incorporación cuando se alcanza
+   la capacidad, con aviso al usuario.
+   El backend conserva el control transaccional y
+   responde HTTP 409 ante conflictos de capacidad.
+
+5. Modalidades de reserva presentadas con etiquetas
+   comprensibles para el usuario.
+
+6. Leyenda de cinco categorías:
+   disponible, reservado, bloqueo, mantención
+   y actividad institucional.
+   La mantención se identifica mediante
+   `activityType: MAINTENANCE`.
+
+7. Navegación por recurso y adaptación responsive
+   para pantallas móviles.
+
+#### Commits de implementación
+
+- `bd93900`: resumen previo, capacidad y modalidades.
+- `eace964`: leyenda, clasificación y vista móvil.
+- `c59e358`: control preventivo de cupos grupales.
+- `27e0866`: validación institucional 15/30.
+
+#### Evidencia de validación
+
+- Regresión Go completa: PASS.
+- go vet ./...: PASS.
+- go build ./...: PASS.
+- Pruebas Go específicas de intervalos: 2/2 PASS.
+- Pruebas frontend existentes y nuevos componentes:
+  165/165 PASS.
+- Pruebas frontend adicionales de intervalos: 4/4 PASS.
+- Total de pruebas frontend ejecutadas: 169 PASS.
+- Compilación de producción Vite: PASS.
+- Revisión móvil manual: reportada satisfactoria.
+
+#### Compatibilidad y límites
+
+Las políticas históricas mantienen su lectura
+y sus intervalos anteriores.
+Una nueva publicación debe seleccionar
+15 o 30 minutos.
+
+No se modificaron las migraciones, los datos
+existentes ni las restricciones históricas de PostgreSQL.
+
+La revisión móvil fue manual; no se realizó
+comparación automatizada de capturas ni
+se registró una medición de desbordamiento.
+
+El cierre es técnico local. No incluye una
+certificación end-to-end en Azure ni equivale
+a una autorización de despliegue.
+
+No se alteraron SEC-006, REP-002 ni otros
+trabajos independientes del repositorio.
 
 ## UX-002 - Mejorar accesibilidad de modales y estados
 
