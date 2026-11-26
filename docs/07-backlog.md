@@ -4258,11 +4258,11 @@ direcciones de correo.
 
 ### Criterios de aceptacion
 
-- [ ] Definir identidad institucional estable por tenant y OID.
-- [ ] Documentar el tratamiento de usuarios historicos.
-- [ ] Evitar vinculaciones automaticas inseguras por coincidencia de email.
-- [ ] Probar cambios de email, tenant y cuenta institucional.
-- [ ] Conservar auditoria sin exponer informacion sensible.
+- [x] Definir identidad institucional estable por tenant y OID.
+- [x] Documentar el tratamiento de usuarios historicos.
+- [x] Evitar vinculaciones automaticas inseguras por coincidencia de email.
+- [x] Probar cambios de email, tenant y cuenta institucional.
+- [x] Conservar auditoria sin exponer informacion sensible.
 
 ### Referencias
 
@@ -4273,6 +4273,36 @@ direcciones de correo.
 ---
 
 # Hito 9 - Documentacion y entrega FIP/tesis
+
+### Evidencia de aceptación SEC-006
+
+<!-- SEC006-CIERRE-INTEGRACION-PG16-20261125 -->
+
+**Resultado:** 5/5 criterios aceptados.
+
+**Identidad estable:** integración tenant/OID PASS;
+correo cambiado, reasignado y tenant diferente
+verificados sin vinculación automática insegura.
+
+**Usuarios históricos:** vinculación autorizada,
+aprobaciones, preservación, concurrencia y
+reversión de auditoría comprobadas.
+
+**Privilegios:** restricciones PostgreSQL PASS.
+
+**Auditoría:** controles SQL de identidad y
+auditoría incluidos en el verificador integral PASS.
+
+**Documentación:** `docs/mvp4/sec006-identidad-entra-cierre.md`.
+
+**Evidencia:** seis integraciones PostgreSQL 16
+confirmadas, sin FAIL ni SKIP.
+
+**Límite:** cierre funcional de los cinco criterios
+de SEC-006. El riesgo de concurrencia de revocación
+administrativa debe verificarse separadamente
+en REP-002; la puesta en marcha sigue condicionada
+a OPS-001 y a las validaciones de despliegue.
 
 ## DOC-001 - Actualizar README principal
 

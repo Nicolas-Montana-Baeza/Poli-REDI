@@ -207,6 +207,18 @@ install_init_file \
     'database/postgres/migrations/PG16_0015_mvp3_user_role_audit.sql' \
     '160_mvp3_user_role_audit.sql'
 
+install_init_file \
+    'database/postgres/migrations/PG16_0016_sec006_identity_link_audit.sql' \
+    '170_sec006_identity_link_audit.sql'
+
+install_init_file \
+    'database/postgres/migrations/PG16_0017_sec006_link_approvals.sql' \
+    '180_sec006_link_approvals.sql'
+
+install_init_file \
+    'database/postgres/migrations/PG16_0018_sec006_identity_write_guard.sql' \
+    '190_sec006_identity_write_guard.sql'
+
 printf '=== Creando PostgreSQL 16 efimero ===\n'
 podman volume create "${volume_name}" >/dev/null
 
@@ -252,6 +264,38 @@ podman exec -i "${container_name}" \
         --set=ON_ERROR_STOP=1 \
         --file=- \
     <"${repository_root}/database/postgres/check/PG16_verify_mvp2.sql"
+
+printf '=== SEC-006 S5A: verificando auditoria ===\n'
+
+podman exec -i "${container_name}" \
+    psql \
+        --username=poliredi_owner \
+        --dbname=poliredi \
+        --no-psqlrc \
+        --set=ON_ERROR_STOP=1 \
+        --file=- \
+    <"${repository_root}/database/postgres/check/PG16_verify_sec006_identity_audit.sql"
+
+printf '=== SEC-006 S5B: verificando aprobaciones ===\n'
+
+podman exec -i "${container_name}" \
+    psql \
+        --username=poliredi_owner \
+        --dbname=poliredi \
+        --no-psqlrc \
+        --set=ON_ERROR_STOP=1 \
+        --file=- \
+    <"${repository_root}/database/postgres/check/PG16_verify_sec006_link_approvals.sql"
+
+printf '=== SEC-006 S5D1: permisos de identidad ===\n'
+podman exec -i "${container_name}" \
+    psql \
+        --username=poliredi_owner \
+        --dbname=poliredi \
+        --no-psqlrc \
+        --set=ON_ERROR_STOP=1 \
+        --file=- \
+    <"${repository_root}/database/postgres/check/PG16_verify_sec006_identity_guard.sql"
 
 printf '=== Integracion de politicas grupales 3C ===\n'
 (
@@ -320,6 +364,521 @@ printf '\n=== SEC-006 S3: identidad estable PostgreSQL 16 ===\n'
             -run '^TestSEC006EntraIdentityPostgresIntegration$' \
             -count=1 -v
 )
+
+
+printf '\n=== SEC-006 S5C: fixtures del propietario ===\n'
+
+podman exec -i "${container_name}" \
+    psql \
+        --username=poliredi_owner \
+        --dbname=poliredi \
+        --no-psqlrc \
+        --set=ON_ERROR_STOP=1 \
+        --file=- \
+    <"${repository_root}/database/postgres/check/PG16_seed_sec006_s5c.sql"
+
+printf '\n=== SEC-006 S5C: vinculacion transaccional ===\n'
+
+(
+    cd "${repository_root}/backend"
+
+    POLIREDI_3C_ISOLATED=1 \
+    POLIREDI_SEC006_EPHEMERAL=1 \
+    POLIREDI_SEC006_S5C_FIXTURE=1 \
+    DATABASE_URL="${database_url}" \
+        go test \
+            -tags=integration \
+            ./internal/repositories \
+            -run '^TestSEC006HistoricalLinkPostgresIntegration$' \
+            -count=1 -v
+)
+
+
+printf '\n=== SEC-006 S5D2: separacion de roles ===\n'
+
+podman exec -i "${container_name}" \
+    psql \
+        --username=poliredi_owner \
+        --dbname=poliredi \
+        --no-psqlrc \
+        --set=ON_ERROR_STOP=1 \
+        --file=- \
+    <"${repository_root}/database/postgres/migrations/PG16_0019_sec006_operator_role.sql"
+
+podman exec -i "${container_name}" \
+    psql \
+        --username=poliredi_owner \
+        --dbname=poliredi \
+        --no-psqlrc \
+        --set=ON_ERROR_STOP=1 \
+        --file=- \
+    <"${repository_root}/database/postgres/check/PG16_verify_sec006_operator_role.sql"
+
+
+printf '\n=== SEC-006 S5D3: privilegios de altas ===\n'
+
+podman exec -i "${container_name}" \
+    psql \
+        --username=poliredi_owner \
+        --dbname=poliredi \
+        --no-psqlrc \
+        --set=ON_ERROR_STOP=1 \
+        --file=- \
+    <"${repository_root}/database/postgres/migrations/PG16_0020_sec006_user_insert_privileges.sql"
+
+podman exec -i "${container_name}" \
+    psql \
+        --username=poliredi_owner \
+        --dbname=poliredi \
+        --no-psqlrc \
+        --set=ON_ERROR_STOP=1 \
+        --file=- \
+    <"${repository_root}/database/postgres/check/PG16_verify_sec006_user_insert_privileges.sql"
+
+
+printf '\n=== SEC-006 S5D4A: restricciones UPDATE ===\n'
+
+podman exec -i "${container_name}" \
+    psql --username=poliredi_owner \
+    --dbname=poliredi --no-psqlrc \
+    --set=ON_ERROR_STOP=1 --file=- \
+    <"${repository_root}/database/postgres/migrations/PG16_0021_sec006_user_update_privileges.sql"
+
+podman exec -i "${container_name}" \
+    psql --username=poliredi_owner \
+    --dbname=poliredi --no-psqlrc \
+    --set=ON_ERROR_STOP=1 --file=- \
+    <"${repository_root}/database/postgres/check/PG16_verify_sec006_user_update_privileges.sql"
+
+printf '\n=== SEC-006 S5D4A: repositorios con permisos restringidos ===\n'
+(
+    cd "${repository_root}/backend"
+
+    POLIREDI_3C_ISOLATED=1 \
+    POLIREDI_SEC006_EPHEMERAL=1 \
+    POLIREDI_SEC006_S5D4A=1 \
+    DATABASE_URL="${database_url}" \
+        go test -tags=integration ./internal/repositories \
+            -run '^TestSEC006UserPrivilegesPostgresIntegration$' \
+            -count=1 -v
+)
+
+
+printf '\n=== SEC-006 S5D4B1: operador administrativo ===\n'
+
+podman exec -i "${container_name}" \
+    psql --username=poliredi_owner \
+    --dbname=poliredi --no-psqlrc \
+    --set=ON_ERROR_STOP=1 --file=- \
+    <"${repository_root}/database/postgres/migrations/PG16_0022_sec006_admin_operator.sql"
+
+podman exec -i "${container_name}" \
+    psql --username=poliredi_owner \
+    --dbname=poliredi --no-psqlrc \
+    --set=ON_ERROR_STOP=1 --file=- \
+    <"${repository_root}/database/postgres/check/PG16_verify_sec006_admin_operator.sql"
+
+functions_ready="$(
+    podman exec "${container_name}" \
+        psql --username=poliredi_owner \
+        --dbname=poliredi --no-psqlrc \
+        --tuples-only --no-align \
+        --command="
+            SELECT
+                to_regprocedure(
+                    'public.sec006_change_admin_role(integer,integer,boolean,text)'
+                ) IS NOT NULL
+                AND
+                to_regprocedure(
+                    'public.sec006_change_admin_access(integer,integer,boolean,text)'
+                ) IS NOT NULL;
+        "
+)"
+
+if [[ "${functions_ready}" != "t" ]]; then
+    printf 'ERROR: funciones administrativas ausentes.\n' >&2
+    exit 1
+fi
+
+echo "=== SEC-006 S5D4B1: funciones verificadas ==="
+
+printf '\n=== SEC-006 S5D4B1: rechazos administrativos ===\n'
+
+podman exec -i "${container_name}" \
+    psql \
+        --username=poliredi_owner \
+        --dbname=poliredi \
+        --no-psqlrc \
+        --set=ON_ERROR_STOP=1 \
+        --file=- \
+    <"${repository_root}/database/postgres/check/PG16_verify_sec006_admin_denials.sql"
+
+
+printf '\n=== SEC-006 S5D4B2E1: principal aislado ===\n'
+
+podman exec -i "${container_name}" \
+    psql --username=poliredi_owner \
+    --dbname=poliredi --no-psqlrc \
+    --set=ON_ERROR_STOP=1 --file=- \
+    <"${repository_root}/database/postgres/migrations/PG16_0023_sec006_executor_principal.sql"
+
+podman exec -i "${container_name}" \
+    psql --username=poliredi_owner \
+    --dbname=poliredi --no-psqlrc \
+    --set=ON_ERROR_STOP=1 --file=- \
+    <"${repository_root}/database/postgres/check/PG16_verify_sec006_executor_principal.sql"
+
+echo "=== SEC-006 S5D4B2E1: PRINCIPAL AISLADO PASS ==="
+
+
+printf '\n=== SEC-006 S5D4B2E2B: login efimero ===\n'
+
+executor_password="$(generate_secret)"
+
+# Password generado para el contenedor temporal.
+# Solo se transmite por stdin a PostgreSQL.
+podman exec -i "${container_name}" \
+    psql --username=poliredi_owner \
+    --dbname=poliredi --no-psqlrc \
+    --set=ON_ERROR_STOP=1 --file=- <<SQL
+BEGIN;
+
+CREATE ROLE poliredi_admin_executor_login
+    LOGIN NOINHERIT
+    NOSUPERUSER NOCREATEDB NOCREATEROLE
+    NOREPLICATION NOBYPASSRLS
+    PASSWORD '${executor_password}';
+
+GRANT poliredi_admin_executor
+TO poliredi_admin_executor_login
+WITH ADMIN FALSE, INHERIT FALSE, SET TRUE;
+
+GRANT CONNECT ON DATABASE poliredi
+TO poliredi_admin_executor_login;
+
+COMMIT;
+SQL
+
+printf '\n=== SEC-006 S5D4B2E2B: fixtures ===\n'
+
+podman exec -i "${container_name}" \
+    psql --username=poliredi_owner \
+    --dbname=poliredi --no-psqlrc \
+    --set=ON_ERROR_STOP=1 --file=- \
+    <"${repository_root}/database/postgres/check/PG16_seed_sec006_executor_integration.sql"
+
+executor_database_url="postgres://poliredi_admin_executor_login:${executor_password}@127.0.0.1:${host_port}/poliredi?sslmode=disable"
+
+printf '\n=== SEC-006 S5D4B2E2B: integracion Go ===\n'
+
+(
+    cd "${repository_root}/backend"
+
+    POLIREDI_3C_ISOLATED=1 \
+    POLIREDI_SEC006_EPHEMERAL=1 \
+    POLIREDI_SEC006_EXECUTOR_EPHEMERAL=1 \
+    DATABASE_URL="${database_url}" \
+    SEC006_EXECUTOR_DATABASE_URL="${executor_database_url}" \
+        go test -tags=integration \
+            ./internal/adminexecutor \
+            -run '^TestSEC006ExecutorRealPostgresIntegration$' \
+            -count=1 -v
+)
+
+# Credencial efimera retenida hasta SEC-006 D2C2.
+
+echo "=== SEC-006 S5D4B2E2B: POSTGRESQL REAL PASS ==="
+
+printf '\n=== SEC-006 S5D4B2F1: barrera de arranque ===\n'
+
+(
+    cd "${repository_root}/backend"
+
+    POLIREDI_3C_ISOLATED=1 \
+    POLIREDI_SEC006_EPHEMERAL=1 \
+    DATABASE_URL="${database_url}" \
+        go test -tags=integration \
+            ./internal/database \
+            -run '^TestSEC006AdminStartupBarrierIntegration$' \
+            -count=1 -v
+)
+
+echo "=== SEC-006 S5D4B2F1: BARRERA DE ARRANQUE PASS ==="
+
+
+printf '\n=== SEC-006 S5D4B2F2D2B: SQL atomico ===\n'
+
+podman exec -i "${container_name}" \
+    psql --username=poliredi_owner \
+    --dbname=poliredi --no-psqlrc \
+    --set=ON_ERROR_STOP=1 --file=- \
+    <"${repository_root}/database/postgres/migrations/PG16_0024_sec006_atomic_admin_results.sql"
+
+podman exec -i "${container_name}" \
+    psql --username=poliredi_owner \
+    --dbname=poliredi --no-psqlrc \
+    --set=ON_ERROR_STOP=1 --file=- \
+    <"${repository_root}/database/postgres/check/PG16_verify_sec006_atomic_admin_results.sql"
+
+
+printf '\n=== SEC-006 E3B3C7C: propietarios restringidos ===\n'
+
+podman exec -i "${container_name}" \
+    psql \
+        --username=poliredi_owner \
+        --dbname=poliredi \
+        --no-psqlrc \
+        --set=ON_ERROR_STOP=1 \
+        --file=- \
+    <"${repository_root}/database/postgres/migrations/PG16_0025_sec006_function_owners.sql"
+
+printf '\n=== SEC-006 E3B3C7C: verificacion de propietarios ===\n'
+
+podman exec -i "${container_name}" \
+    psql \
+        --username=poliredi_owner \
+        --dbname=poliredi \
+        --no-psqlrc \
+        --set=ON_ERROR_STOP=1 \
+        --file=- \
+    <"${repository_root}/database/postgres/check/PG16_verify_sec006_function_owners.sql"
+
+printf '\n=== SEC-006 E3B3C7C: identidad post-0025 ===\n'
+
+podman exec -i "${container_name}" \
+    psql \
+        --username=poliredi_owner \
+        --dbname=poliredi \
+        --no-psqlrc \
+        --set=ON_ERROR_STOP=1 \
+        --file=- \
+    <"${repository_root}/database/postgres/check/PG16_verify_sec006_operator_role.sql"
+
+echo "=== SEC-006 E3B3C7C: SQL 0025 PASS ==="
+
+echo "=== SEC-006 S5D4B2F2D2B: POSTGRESQL ATOMICO PASS ==="
+
+
+printf '\n=== SEC-006 S5D4B2F2D2C2: Go atomico real ===\n'
+
+podman exec -i "${container_name}" \
+    psql --username=poliredi_owner \
+    --dbname=poliredi --no-psqlrc \
+    --set=ON_ERROR_STOP=1 --file=- \
+    <"${repository_root}/database/postgres/check/PG16_seed_sec006_atomic_integration.sql"
+
+(
+    cd "${repository_root}/backend"
+
+    POLIREDI_3C_ISOLATED=1 \
+    POLIREDI_SEC006_EPHEMERAL=1 \
+    POLIREDI_SEC006_EXECUTOR_EPHEMERAL=1 \
+    DATABASE_URL="${database_url}" \
+    SEC006_EXECUTOR_DATABASE_URL="${executor_database_url}" \
+        go test -tags=integration \
+            ./internal/adminexecutor \
+            -run '^TestSEC006AtomicPostgresIntegration$' \
+            -count=1 -v
+)
+
+# Credencial efimera retenida hasta SEC-006 C3C.
+
+echo "=== SEC-006 S5D4B2F2D2C2: POSTGRESQL GO PASS ==="
+
+
+printf '\n=== SEC-006 S5D4B2F2D2C3C: HTTP PostgreSQL ===\n'
+
+podman exec -i "${container_name}" \
+    psql --username=poliredi_owner \
+    --dbname=poliredi --no-psqlrc \
+    --set=ON_ERROR_STOP=1 --file=- \
+    <"${repository_root}/database/postgres/check/PG16_seed_sec006_private_http_integration.sql"
+
+(
+    cd "${repository_root}/backend"
+
+    POLIREDI_3C_ISOLATED=1 \
+    POLIREDI_SEC006_EPHEMERAL=1 \
+    POLIREDI_SEC006_EXECUTOR_EPHEMERAL=1 \
+    DATABASE_URL="${database_url}" \
+    SEC006_EXECUTOR_DATABASE_URL="${executor_database_url}" \
+        go test -tags=integration \
+            ./internal/adminexecutor \
+            -run '^TestSEC006PrivateHTTPPostgresEndToEnd$' \
+            -count=1 -v
+)
+
+# Credencial efimera retenida hasta SEC-006 E2A.
+
+echo "=== SEC-006 S5D4B2F2D2C3C: HTTP POSTGRESQL PASS ==="
+
+
+printf '\n=== SEC-006 S5D4B2F2E2A: HTTPS local ===\n'
+
+podman exec -i "${container_name}" \
+    psql --username=poliredi_owner \
+    --dbname=poliredi --no-psqlrc \
+    --set=ON_ERROR_STOP=1 --file=- \
+    <"${repository_root}/database/postgres/check/PG16_seed_sec006_tls_integration.sql"
+
+(
+    cd "${repository_root}/backend"
+
+    POLIREDI_3C_ISOLATED=1 \
+    POLIREDI_SEC006_EPHEMERAL=1 \
+    POLIREDI_SEC006_EXECUTOR_EPHEMERAL=1 \
+    DATABASE_URL="${database_url}" \
+    SEC006_EXECUTOR_DATABASE_URL="${executor_database_url}" \
+        go test -tags=integration \
+            ./internal/adminexecutor \
+            -run '^TestSEC006PrivateTLSPostgresEndToEnd$' \
+            -count=1 -v
+)
+
+# Credencial efimera retenida hasta SEC-006 E2B.
+
+echo "=== SEC-006 S5D4B2F2E2A: HTTPS POSTGRESQL PASS ==="
+
+
+printf '\n=== SEC-006 S5D4B2F2E2B: arranque HTTPS ===\n'
+
+(
+    cd "${repository_root}/backend"
+
+    POLIREDI_3C_ISOLATED=1 \
+    POLIREDI_SEC006_EPHEMERAL=1 \
+    POLIREDI_SEC006_EXECUTOR_EPHEMERAL=1 \
+    DATABASE_URL="${database_url}" \
+    SEC006_EXECUTOR_DATABASE_URL="${executor_database_url}" \
+        go test -tags=integration \
+            ./cmd/adminexecutor \
+            -run '^TestSEC006ExecutorRealStartupTLS$' \
+            -count=1 -v
+)
+
+# Credencial efimera retenida hasta SEC-006 E3B2B.
+
+echo "=== SEC-006 S5D4B2F2E2B: STARTUP TLS PASS ==="
+
+
+
+# SEC006_E3B2B_TEST_DISCOVERY_GUARD
+test_file="${repository_root}/backend/internal/adminexecutor/admin_errors_integration_test.go"
+
+if [[ ! -f "${test_file}" ]]; then
+    echo "ERROR SEC-006 E3B2B: falta la prueba Go." >&2
+    exit 1
+fi
+
+test_listing="$(
+    cd "${repository_root}/backend"
+    go test -tags=integration \
+        -list '^TestSEC006AdminErrorsPostgresEndToEnd$' \
+        ./internal/adminexecutor
+)"
+
+if ! grep -Fxq 'TestSEC006AdminErrorsPostgresEndToEnd' \
+    <<<"${test_listing}"; then
+    echo "ERROR SEC-006 E3B2B: Go no reconoce la prueba." >&2
+    exit 1
+fi
+
+printf '\n=== SEC-006 S5D4B2F2E3B2B: errores SQL reales ===\n'
+
+podman exec -i "${container_name}" \
+    psql --username=poliredi_owner \
+    --dbname=poliredi --no-psqlrc \
+    --set=ON_ERROR_STOP=1 --file=- \
+    <"${repository_root}/database/postgres/check/PG16_seed_sec006_admin_errors_integration.sql"
+
+(
+    cd "${repository_root}/backend"
+
+    POLIREDI_3C_ISOLATED=1 \
+    POLIREDI_SEC006_EPHEMERAL=1 \
+    POLIREDI_SEC006_EXECUTOR_EPHEMERAL=1 \
+    DATABASE_URL="${database_url}" \
+    SEC006_EXECUTOR_DATABASE_URL="${executor_database_url}" \
+        go test -tags=integration \
+            ./internal/adminexecutor \
+            -run '^TestSEC006AdminErrorsPostgresEndToEnd$' \
+            -count=1 -v
+)
+
+
+echo "=== SEC-006 S5D4B2F2E3B3C3: permisos PostgreSQL ==="
+
+(
+    cd "${repository_root}/backend"
+
+    listing="$(
+        go test -tags=integration \
+            -list '^TestSEC006BridgeStartupPostgresIntegration$' \
+            ./internal/database
+    )"
+
+    if ! grep -Fxq \
+        'TestSEC006BridgeStartupPostgresIntegration' \
+        <<<"${listing}"; then
+        echo "ERROR: prueba E3B3C3 no registrada" >&2
+        exit 1
+    fi
+
+    POLIREDI_3C_ISOLATED=1 \
+    POLIREDI_SEC006_EPHEMERAL=1 \
+    POLIREDI_SEC006_EXECUTOR_EPHEMERAL=1 \
+    DATABASE_URL="${database_url}" \
+    SEC006_EXECUTOR_DATABASE_URL="${executor_database_url}" \
+        go test -tags=integration \
+            -run '^TestSEC006BridgeStartupPostgresIntegration$' \
+            -count=1 -v \
+            ./internal/database
+)
+
+echo "=== SEC-006 S5D4B2F2E3B3C3: POSTGRESQL PASS ==="
+
+
+echo "=== SEC-006 S5D4B2F2E3B3C4: API publica HTTPS PostgreSQL ==="
+
+(
+    cd "${repository_root}/backend"
+
+    listing="$(
+        go test -tags=integration \
+            -list '^TestSEC006PublicBridgePostgresHTTPSEndToEnd$' \
+            ./internal/routes
+    )"
+
+    if ! grep -Fxq \
+        'TestSEC006PublicBridgePostgresHTTPSEndToEnd' \
+        <<<"${listing}"; then
+        echo "ERROR: prueba E3B3C4 no registrada" >&2
+        exit 1
+    fi
+
+    POLIREDI_3C_ISOLATED=1 \
+    POLIREDI_SEC006_EPHEMERAL=1 \
+    POLIREDI_SEC006_EXECUTOR_EPHEMERAL=1 \
+    DATABASE_URL="${database_url}" \
+    SEC006_EXECUTOR_DATABASE_URL="${executor_database_url}" \
+        go test -tags=integration \
+            -run '^TestSEC006PublicBridgePostgresHTTPSEndToEnd$' \
+            -count=1 -v ./internal/routes
+)
+
+echo "=== SEC-006 S5D4B2F2E3B3C4: PUBLIC BRIDGE PASS ==="
+
+unset executor_password executor_database_url
+
+echo "=== SEC-006 S5D4B2F2E3B2B: SQLSTATE HTTPS PASS ==="
+
+
+
+
+
+
+
+
 
 printf '\nCIERRE AUTOMATIZADO MVP3 POSTGRESQL 16: PASS\n'
 printf 'El contenedor y volumen efimeros se eliminaran ahora.\n'
