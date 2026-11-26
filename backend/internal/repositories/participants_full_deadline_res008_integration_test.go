@@ -92,7 +92,7 @@ func TestRES008ChangeParticipationDeadlineLockIntegration(t *testing.T) {
 
 	stamp := time.Now().UnixNano()
 	baseRUT := int(stamp%7000000) + 20000000
-	var users [2]int
+	var users [3]int
 
 	for i := range users {
 		email := fmt.Sprintf(
@@ -424,6 +424,19 @@ func TestRES008ChangeParticipationDeadlineLockIntegration(t *testing.T) {
 		t.Fatalf("insertar solicitante: %v", err)
 	}
 
+	// Un participante no propietario ya está confirmado.
+	// El intento tardío de retirada debe conservarlo.
+	_, err = db.ExecContext(ctx, `
+        INSERT INTO participants (
+            reservation_id, user_id, status,
+            is_owner, confirmed_at
+        )
+        VALUES ($1, $2, 'CONFIRMED', false, clock_timestamp())
+    `, reservationID, users[2])
+	if err != nil {
+		t.Fatalf("preparar participante para retirada: %v", err)
+	}
+
 	// Primera transacción: retiene el mismo advisory lock
 	// que solicita ChangeParticipation.
 	holder, err := db.BeginTx(ctx, &sql.TxOptions{})
@@ -548,6 +561,18 @@ func TestRES008ChangeParticipationDeadlineLockIntegration(t *testing.T) {
 		)
 	}
 
+	// Segunda operación real: retirada de un participante
+	// confirmado, después del mismo deadline.
+	_, withdrawalErr := ChangeParticipation(
+		code, users[2], false,
+	)
+	if !errors.Is(withdrawalErr, ErrParticipationWindowClosed) {
+		t.Fatalf(
+			"retirada tardía: esperado ErrParticipationWindowClosed; obtenido: %v",
+			withdrawalErr,
+		)
+	}
+
 	// Verificar ausencia de efectos persistidos.
 	var confirmedCount, joiningRows, auditRows int
 	var reservationStatus string
@@ -588,7 +613,7 @@ func TestRES008ChangeParticipationDeadlineLockIntegration(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if confirmedCount != 1 ||
+	if confirmedCount != 2 ||
 		joiningRows != 0 ||
 		reservationStatus != "PENDING" ||
 		auditRows != 0 {
@@ -600,8 +625,14 @@ func TestRES008ChangeParticipationDeadlineLockIntegration(t *testing.T) {
 	}
 
 	t.Log(
+		"RES008-10-PASS: incorporación y retirada tardías " +
+			"rechazadas; conteo=2, estado=PENDING, " +
+			"sin cambios de participantes ni auditoría",
+	)
+
+	t.Log(
 		"PASS: ChangeParticipation rechazó incorporación tardía " +
-			"después de un bloqueo real; conteo=1, " +
+			"después de un bloqueo real; conteo=2, " +
 			"reserva=PENDING, sin participante ni auditoría",
 	)
 }
