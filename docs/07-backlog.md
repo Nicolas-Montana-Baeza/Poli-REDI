@@ -3431,11 +3431,29 @@ Permitir registrar infracciones de usuarios, asociadas opcionalmente a una reser
 
 ### Criterios de aceptacion
 
-- [ ] Endpoint para crear infraccion.
-- [ ] Endpoint para listar infracciones por usuario.
-- [ ] UI admin para registrar infraccion.
-- [ ] Trigger crea notificacion automaticamente.
-- [ ] Se registra auditoria.
+- [x] Endpoint para crear infraccion.
+- [x] Endpoint para listar infracciones por usuario.
+- [x] UI admin para registrar infraccion.
+- [x] Trigger crea notificacion automaticamente.
+- [x] Se registra auditoria.
+
+### Evidencia de aceptación REP-002
+
+<!-- REP002-CIERRE-POSTGRESQL-PERSISTENCIA -->
+
+**Resultado: 5/5 criterios aceptados.**
+
+- Creación y consulta HTTP/HTTPS: PASS.
+- Panel administrativo: 8/8 PASS.
+- Revocación concurrente: PASS.
+- Persistencia PostgreSQL: infracción +1,
+  auditoría +1 y notificación +1.
+
+Documento:
+`docs/mvp4/rep002-infracciones-cierre.md`.
+
+Cierre funcional validado en PostgreSQL efímero.
+El corte operacional corresponde a OPS-001.
 
 ## NOTIF-001 - Conectar campana de notificaciones
 
