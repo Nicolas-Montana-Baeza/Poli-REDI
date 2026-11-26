@@ -1975,9 +1975,9 @@ Registrar confirmaciones de participantes unicos, mantener la solicitud grupal e
 - [ ] Confirmar o retirar despues del limite configurado se rechaza sin cambiar el conteo.
 - [ ] El valor inicial del limite es una hora antes del inicio y un cambio autorizado se refleja en las solicitudes posteriores aplicables.
 - [x] El solicitante cuenta una vez entre los 10 y las operaciones de participacion utilizan al usuario autenticado.
-- [ ] Mientras esta `PENDING`, el horario aparece ocupado para solicitudes incompatibles.
+- [x] Mientras esta `PENDING`, el horario aparece ocupado para solicitudes incompatibles.
 - [ ] Exactamente una hora antes se admite el ultimo cambio; despues se rechaza.
-- [ ] Al vencer bajo el minimo cambia a `CANCELLED`, libera horario y oportunidad semanal.
+- [x] Al vencer bajo el minimo cambia a `CANCELLED`, libera horario y oportunidad semanal.
 - [ ] Un usuario normal no puede cambiar el plazo ni los recursos sujetos a confirmacion.
 - [x] `go test ./...` pasa.
 - [x] `npm test` pasa.
@@ -2132,6 +2132,40 @@ transacciones serializables.
 
 **Resultado:** criterios 02 y 07 aceptados.
 RES-008 permanece abierto, con 10/19 criterios aceptados.
+
+### Evidencia criterios 13 y 15 — PostgreSQL 16
+
+<!-- RES008-PENDING-RELEASE-PG16-20261125 -->
+
+**Commit de prueba:** `0cae1fc`.
+
+**Prueba:** `TestRES008PendingOccupancyAndReleaseIntegration`.
+**Entorno:** PostgreSQL 16.15 efímero, alcance MVP2.
+**Fecha:** 25-11-2026.
+
+**Criterio 13:** una reserva grupal `PENDING` ocupa
+el horario en disponibilidad y una reserva incompatible
+del mismo recurso es rechazada por PostgreSQL.
+
+**Criterio 15:** una reserva `PENDING` consume inicialmente
+la oportunidad semanal. Al vencer bajo el mínimo, cambia
+a `CANCELLED` con razón `MINIMUM_NOT_MET`, deja de ocupar
+el horario y deja de consumir la frecuencia.
+
+La prueba confirma que el mismo solicitante puede
+crear otra reserva real para el mismo horario una vez
+cancelada la anterior.
+
+Se verifica idempotencia del vencimiento antes de
+crear la segunda reserva, evitando que una ejecución
+simulada con fecha futura cancele el nuevo caso.
+
+**Alcance:** lógica transaccional de vencimiento.
+No se valida la programación automática del ejecutor.
+
+**Resultado:** criterios 13 y 15 aceptados.
+RES-008 continúa abierto con 12/19 criterios aceptados.
+RF-022 permanece pendiente de decisión funcional.
 
 ## RES-009 - Definir zona horaria de negocio para reservas
 
