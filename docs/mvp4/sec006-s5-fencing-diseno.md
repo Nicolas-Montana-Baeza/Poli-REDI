@@ -396,3 +396,93 @@ despues de instalar la nueva generacion.
 
 La mitigacion debe cubrir transacciones completas,
 no solamente comprobaciones aisladas.
+
+## Resultado experimental S5-E5
+
+**Fecha:** 2026-11-26.
+
+**Estado:** MITIGACION TOCTOU COOPERATIVA VALIDADA EN LABORATORIO.
+
+Prueba:
+`TestSEC006S5TOCTOUBarrierEphemeral`
+
+Ejecutor:
+`infra/local/quadlet/verify-sec006-s5-toctou-barrier-ephemeral.sh`
+
+### Entorno
+
+- PostgreSQL 16.15.
+- Podman rootless.
+- Coordinador y dos bases destino efimeras.
+- Publicacion exclusivamente en loopback.
+- Tablas de control, fencing e historial simuladas.
+
+### Resultados
+
+1. El escritor inicia una transaccion RepeatableRead.
+2. Comprueba epoch 1 mediante SELECT FOR UPDATE.
+3. Mantiene el bloqueo durante el DDL y el
+   registro del historial.
+4. Se pierde la conexion del coordinador inicial.
+5. Un sucesor adquiere el advisory lock.
+6. La transferencia queda registrada como preparing.
+7. La base B puede promocionarse, pero A permanece
+   bloqueada por la transaccion antigua.
+8. La promocion de A recibe SQLSTATE 55P03.
+9. La generacion global no se activa prematuramente.
+10. El escritor antiguo confirma antes del takeover.
+11. Ambas bases pasan a epoch 2.
+12. Se completa la transferencia global.
+13. Los escritores cooperativos con epoch 1
+    son rechazados.
+14. Los escritores autorizados con epoch 2
+    confirman DDL e historial.
+
+### Evidencia
+
+`SEC006-S5-E5-TOCTOU-BARRIER-LAB-PASS`
+
+`SEC006-S5-EPHEMERAL-ISOLATION-PASS`
+
+Codigo de salida: 0.
+
+### Interpretacion
+
+La barrera transaccional mantenida hasta COMMIT
+impide completar el takeover mientras existe una
+transaccion antigua cooperativa que retiene
+el bloqueo de su base destino.
+
+Esto contrasta con S5-E4, donde liberar el bloqueo
+antes del DDL permitio confirmar cambios obsoletos
+despues de activar una nueva generacion.
+
+El resultado acredita la propiedad del laboratorio,
+no una implementacion productiva.
+
+### Restricciones pendientes
+
+- El protocolo exige escritores cooperativos.
+- No se han validado privilegios productivos.
+- No se ha resuelto el COMMIT de resultado incierto.
+- No se garantiza atomicidad entre bases.
+- No se ha integrado la barrera en applyNext.
+- No se han probado todas las formas de DDL.
+- No se autoriza utilizar pg_authid como barrera.
+- El comando apply permanece deshabilitado.
+
+### Proximo experimento S5-E6
+
+Inyectar perdida de respuesta durante COMMIT y
+verificar la recuperacion mediante observacion
+independiente del historial y del estado real.
+
+No reintentar ciegamente una transaccion cuyo
+resultado de confirmacion sea desconocido.
+
+La recuperacion debe distinguir:
+- Transaccion confirmada.
+- Transaccion revertida.
+- Resultado todavia no determinable.
+
+No se autoriza despliegue persistente.
