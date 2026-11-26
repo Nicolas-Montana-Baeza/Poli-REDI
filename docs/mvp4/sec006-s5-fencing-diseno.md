@@ -319,3 +319,80 @@ DDL e historial.
 
 El comando apply permanece deshabilitado.
 No se autoriza ningun despliegue persistente.
+
+## Resultado experimental S5-E4
+
+**Fecha:** 2026-11-26.
+
+**Estado:** CARRERA TOCTOU REPRODUCIDA EN LABORATORIO.
+
+Prueba:
+`TestSEC006S5TOCTOUStaleCommitEphemeral`
+
+Ejecutor:
+`infra/local/quadlet/verify-sec006-s5-toctou-ephemeral.sh`
+
+### Entorno
+
+- PostgreSQL 16.15.
+- Podman rootless.
+- Coordinador y dos bases de destino efimeras.
+- Publicacion de PostgreSQL solo en loopback.
+- Tablas de control, fencing e historial simuladas.
+
+### Secuencia observada
+
+1. El escritor obtiene autorizacion con epoch 1.
+2. La comprobacion libera el bloqueo de fila.
+3. El escritor inicia una transaccion con DDL.
+4. Se pierde la conexion del coordinador original.
+5. Un sucesor recupera el advisory lock.
+6. El sucesor instala epoch 2 en ambas bases.
+7. Se activa globalmente epoch 2.
+8. La transaccion antigua confirma su DDL e historial.
+9. El observador comprueba que ambos persistieron.
+10. Una nueva comprobacion detecta epoch 2,
+    pero ya no puede revertir el COMMIT anterior.
+
+### Evidencia
+
+`SEC006-S5-E4-TOCTOU-REPRODUCED`
+
+`SEC006-S5-EPHEMERAL-ISOLATION-PASS`
+
+Codigo de salida: 0.
+
+### Interpretacion
+
+Una autorizacion verificada y posteriormente
+separada de la transaccion de escritura deja
+una ventana TOCTOU.
+
+La verificacion posterior del epoch no invalida
+retroactivamente una transaccion confirmada.
+
+El PASS significa que el riesgo fue reproducido,
+no que el mecanismo sea seguro.
+
+### Restricciones
+
+- No habilitar apply.
+- No modificar migraciones oficiales.
+- No operar sobre bases persistentes.
+- No usar bloqueos sobre pg_authid en produccion.
+- No declarar acreditado el fencing productivo.
+
+### Proximo experimento S5-E5
+
+Repetir la carrera manteniendo un bloqueo efectivo
+sobre la fila de fencing durante toda la transaccion
+de DDL e historial.
+
+Verificar que el takeover no puede completarse
+antes del COMMIT o ROLLBACK del escritor antiguo.
+
+Probar ademas el rechazo de escritores obsoletos
+despues de instalar la nueva generacion.
+
+La mitigacion debe cubrir transacciones completas,
+no solamente comprobaciones aisladas.
