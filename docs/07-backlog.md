@@ -1967,8 +1967,8 @@ Registrar confirmaciones de participantes unicos, mantener la solicitud grupal e
 - [x] Un mismo participante no puede aumentar dos veces el conteo vigente.
 - [x] Con 9 confirmaciones la solicitud permanece `PENDING`.
 - [x] La decima confirmacion valida cambia la solicitud a `CONFIRMED` si las demas reglas siguen cumpliendose.
-- [ ] `OPEN_USE` no solicita confirmaciones de participantes.
-- [ ] El cliente no puede forzar `CONFIRMED` ni declarar un conteo arbitrario.
+- [x] `OPEN_USE` no solicita confirmaciones de participantes.
+- [x] El cliente no puede forzar `CONFIRMED` ni declarar un conteo arbitrario.
 - [x] Se rechaza una confirmacion que supere la capacidad del recurso cuando corresponda.
 - [ ] El solicitante puede ver el avance y los errores recuperables.
 - [x] Si una retirada valida reduce el conteo de 10 a 9 despues de haber confirmado, la reserva conserva `CONFIRMED` y cambia a `AT_RISK`.
@@ -1976,7 +1976,7 @@ Registrar confirmaciones de participantes unicos, mantener la solicitud grupal e
 - [ ] El valor inicial del limite es una hora antes del inicio y un cambio autorizado se refleja en las solicitudes posteriores aplicables.
 - [x] El solicitante cuenta una vez entre los 10 y las operaciones de participacion utilizan al usuario autenticado.
 - [x] Mientras esta `PENDING`, el horario aparece ocupado para solicitudes incompatibles.
-- [ ] Exactamente una hora antes se admite el ultimo cambio; despues se rechaza.
+- [x] Exactamente una hora antes se admite el ultimo cambio; despues se rechaza.
 - [x] Al vencer bajo el minimo cambia a `CANCELLED`, libera horario y oportunidad semanal.
 - [ ] Un usuario normal no puede cambiar el plazo ni los recursos sujetos a confirmacion.
 - [x] `go test ./...` pasa.
@@ -2166,6 +2166,33 @@ No se valida la programación automática del ejecutor.
 **Resultado:** criterios 13 y 15 aceptados.
 RES-008 continúa abierto con 12/19 criterios aceptados.
 RF-022 permanece pendiente de decisión funcional.
+
+### Evidencia consolidada RES-008 — criterios 05, 06 y 14
+
+<!-- RES008-TURBO-05-06-14-20261125 -->
+
+**Fecha:** 25-11-2026.
+
+**Criterio 05 — OPEN_USE:** integración PostgreSQL 16
+`TestOpenUseDoesNotConsumeReservationFrequencyIntegration`
+PASS, sin SKIP. Reutiliza el contrato de reserva no grupal
+sin confirmaciones, participantes ni código de unión.
+
+**Criterio 06 — Estado y conteo protegidos:**
+`CreateReservationRequest` no admite campos de estado,
+conteo ni condición grupal. Las pruebas de JSON estricto
+y de imposición del estado inicial pasan.
+
+**Criterio 14 — Deadline inclusivo:** la prueba
+`TestParticipantConfirmationWindowIncludesDeadline`
+valida el instante exacto con plazo de 60 minutos.
+Se conserva la evidencia PostgreSQL previa de rechazo
+tras superar el límite y de cálculo posterior al bloqueo.
+
+**Validación:** regresión Go, vet y build PASS.
+
+**Resultado:** 15/19 criterios aceptados.
+Quedan pendientes 08, 10, 11 y 16.
 
 ## RES-009 - Definir zona horaria de negocio para reservas
 
