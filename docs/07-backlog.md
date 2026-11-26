@@ -1972,8 +1972,8 @@ Registrar confirmaciones de participantes unicos, mantener la solicitud grupal e
 - [x] Se rechaza una confirmacion que supere la capacidad del recurso cuando corresponda.
 - [x] El solicitante puede ver el avance y los errores recuperables.
 - [x] Si una retirada valida reduce el conteo de 10 a 9 despues de haber confirmado, la reserva conserva `CONFIRMED` y cambia a `AT_RISK`.
-- [ ] Confirmar o retirar despues del limite configurado se rechaza sin cambiar el conteo.
-- [ ] El valor inicial del limite es una hora antes del inicio y un cambio autorizado se refleja en las solicitudes posteriores aplicables.
+- [x] Confirmar o retirar despues del limite configurado se rechaza sin cambiar el conteo.
+- [x] El valor inicial del limite es una hora antes del inicio y un cambio autorizado se refleja en las solicitudes posteriores aplicables.
 - [x] El solicitante cuenta una vez entre los 10 y las operaciones de participacion utilizan al usuario autenticado.
 - [x] Mientras esta `PENDING`, el horario aparece ocupado para solicitudes incompatibles.
 - [x] Exactamente una hora antes se admite el ultimo cambio; despues se rechaza.
@@ -2224,6 +2224,39 @@ build Vite, Go tests, vet y build PASS.
 **Resultado:** 17/19 criterios aceptados.
 Solo permanecen pendientes los criterios 10 y 11.
 RES-008 continúa abierto hasta su verificación integral.
+
+### Cierre integral RES-008 — PostgreSQL 16
+
+<!-- RES008-FINAL-10-11-PG16-20261125 -->
+
+**Fecha:** 25-11-2026.
+**Commit de pruebas:** `7f845ec`.
+
+**Criterio 10 — Cambios tardíos:** prueba
+`TestRES008ChangeParticipationDeadlineLockIntegration`
+PASS, con PostgreSQL 16 real. La incorporación y la
+retirada después del deadline devolvieron
+`ErrParticipationWindowClosed`. El conteo permaneció
+en 2, la reserva en `PENDING` y no hubo cambios
+persistidos en los participantes ni en auditoría.
+
+**Criterio 11 — Plazo versionado:** prueba
+`TestRES008PolicyDeadlineVersionedIntegration`
+PASS. La política original de 60 minutos quedó
+asociada a la primera reserva. Una publicación
+administrativa autorizada estableció 90 minutos;
+una reserva posterior utilizó la nueva versión.
+Ambas conservaron sus respectivas referencias
+y sus deadlines derivados de la política aplicable.
+
+**Regresión:** `go test ./...`, `go vet` y `go build`
+PASS. Las pruebas de frontend y componentes
+Vue ya habían aprobado en el incremento anterior.
+
+**Resultado:** RES-008 cumple 19/19 criterios
+de aceptación. Cierre técnico del ticket.
+RF-022 conserva su decisión funcional pendiente
+fuera de este cierre.
 
 ## RES-009 - Definir zona horaria de negocio para reservas
 
