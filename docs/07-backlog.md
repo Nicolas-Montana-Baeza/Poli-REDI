@@ -1,4 +1,4 @@
-﻿# Poli-REDI - Backlog maestro
+# Poli-REDI - Backlog maestro
 
 
 > **Nota EV-011 (2026-08-20):** este backlog contiene tareas cerradas durante la etapa Azure SQL de julio de 2026. Esas entradas se conservan como evidencia historica y no deben reinterpretarse como arquitectura vigente. PostgreSQL 16 es ahora la fuente de verdad. Las tareas nuevas deben usar migraciones `PG16_*`; los restos T-SQL se consideran deuda de migracion.
@@ -2449,16 +2449,16 @@ Limitar las fechas reservables al periodo institucional configurado y rechazar n
 ### Criterios de aceptacion
 
 - [ ] La regla usa exclusivamente la identidad autenticada.
-- [ ] Con el valor vigente de siete dias, un martes admite fechas desde ese martes hasta el lunes siguiente inclusive y rechaza el martes posterior.
+- [x] Con el valor vigente de siete dias, un martes admite fechas desde ese martes hasta el lunes siguiente inclusive y rechaza el martes posterior.
 - [ ] Una solicitud relevante creada un martes impide crear otra hasta el lunes siguiente inclusive, con independencia de la fecha reservada.
-- [ ] Una solicitud `PENDING` consume la oportunidad desde su creacion.
+- [x] Una solicitud `PENDING` consume la oportunidad desde su creacion.
 - [x] Al pasar a `CANCELLED`, deja de consumirla y la proxima fecha permitida se recalcula con las demas solicitudes vigentes.
 - [ ] Desde el martes siguiente, la nueva solicitud puede continuar si cumple las demas reglas.
 - [ ] El rechazo comunica la proxima fecha permitida en `America/Santiago`.
-- [ ] Solicitudes de otro usuario no afectan el resultado.
+- [x] Solicitudes de otro usuario no afectan el resultado.
 - [ ] El servidor mantiene la regla aunque el cliente sea manipulado.
 - [ ] Un cambio autorizado del numero de dias modifica tanto la ventana reservable como la siguiente fecha permitida sin reinterpretar reservas historicas.
-- [ ] Existen pruebas del limite inclusivo por fecha, cambio de fecha y horario de verano.
+- [x] Existen pruebas del limite inclusivo por fecha, cambio de fecha y horario de verano.
 
 ### Decision de producto cerrada
 
@@ -2468,7 +2468,7 @@ Limitar las fechas reservables al periodo institucional configurado y rechazar n
 
 - [x] La reserva obtiene y persiste la politica vigente dentro de la transaccion que adquiere los bloqueos; ventana y frecuencia se evaluan con el snapshot referenciado.
 - [x] Pruebas locales de servicio y contrato SQL cubren version historica, cancelacion y seleccion de politica.
-- [ ] Falta ejecutar el esquema actualizado contra SQL Server/Azure SQL real y validar concurrencia con transacciones simultaneas.
+- [x] Ejecutar la integracion de frecuencia en PostgreSQL 16 y verificar que dos solicitudes simultaneas del mismo usuario no generen mas de una reserva activa; evidencia en `38ddb46`.
 
 - [x] Dos solicitudes concurrentes del mismo usuario fueron ejecutadas contra Azure SQL: una se creo y la otra fue rechazada por la proteccion de frecuencia, conservando una sola solicitud activa.
 - [x] La reserva activa fue cancelada desde el frontend y una nueva solicitud del mismo usuario pudo crearse, verificando de punta a punta que `CANCELLED` libera la oportunidad.
