@@ -2448,15 +2448,15 @@ Limitar las fechas reservables al periodo institucional configurado y rechazar n
 
 ### Criterios de aceptacion
 
-- [ ] La regla usa exclusivamente la identidad autenticada.
+- [x] La regla usa exclusivamente la identidad autenticada.
 - [x] Con el valor vigente de siete dias, un martes admite fechas desde ese martes hasta el lunes siguiente inclusive y rechaza el martes posterior.
 - [ ] Una solicitud relevante creada un martes impide crear otra hasta el lunes siguiente inclusive, con independencia de la fecha reservada.
 - [x] Una solicitud `PENDING` consume la oportunidad desde su creacion.
 - [x] Al pasar a `CANCELLED`, deja de consumirla y la proxima fecha permitida se recalcula con las demas solicitudes vigentes.
 - [ ] Desde el martes siguiente, la nueva solicitud puede continuar si cumple las demas reglas.
-- [ ] El rechazo comunica la proxima fecha permitida en `America/Santiago`.
+- [x] El rechazo comunica la proxima fecha permitida en `America/Santiago`.
 - [x] Solicitudes de otro usuario no afectan el resultado.
-- [ ] El servidor mantiene la regla aunque el cliente sea manipulado.
+- [x] El servidor mantiene la regla aunque el cliente sea manipulado.
 - [ ] Un cambio autorizado del numero de dias modifica tanto la ventana reservable como la siguiente fecha permitida sin reinterpretar reservas historicas.
 - [x] Existen pruebas del limite inclusivo por fecha, cambio de fecha y horario de verano.
 

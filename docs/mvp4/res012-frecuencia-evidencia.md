@@ -3,7 +3,7 @@
 ## Estado
 
 - Rama: `feature/mvp4`.
-- Evidencia comprobada: 11 de 17 criterios.
+- Evidencia comprobada: 14 de 17 criterios.
 - Motor vigente: PostgreSQL 16.
 - Zona institucional: `America/Santiago`.
 - La referencia a SQL Server/Azure SQL se reemplaza en el
@@ -65,14 +65,32 @@ La prueba valida el versionado histórico de frecuencia,
 pero no demuestra todavía por HTTP todos los límites
 de la ventana reservable.
 
+## Contrato HTTP y PostgreSQL 16
+
+Commits `cea0d14`, `aae1e41` y `75f563e`.
+
+Pruebas:
+- `backend/internal/handlers/res012_http_contract_test.go`
+- `backend/internal/handlers/res012_authenticated_payload_test.go`
+- `backend/internal/handlers/res012_http_pg16_integration_test.go`
+
+Resultados:
+- Solicitud sin autenticación: HTTP 401.
+- Usuario autenticado: identidad asignada desde `localUser`.
+- Creación real: HTTP 201, estado PENDING y propietario correcto.
+- Rechazo de `userId` y `status` manipulados: HTTP 400.
+- Segunda solicitud válida: HTTP 400 por frecuencia semanal.
+- Respuesta con próxima fecha en `America/Santiago`.
+- Conservación del instante reservado en el contrato HTTP.
+- Integración aprobada sobre PostgreSQL 16 efímero.
+
+Alcance: el contexto de usuario fue inyectado en Fiber.
+No constituye una prueba de firma JWT ni de Entra ID.
+
 ## Alcance pendiente
 
-- Prueba HTTP adversarial para demostrar que `userId` y
-  `status` enviados por cliente no alteran la identidad.
 - Cobertura real del límite temporal por día de creación.
 - Verificar nueva solicitud desde la siguiente fecha permitida.
-- Respuesta HTTP con próxima fecha institucional.
-- Prueba de manipulación del cliente contra el servidor.
 - Validación restante contra el contrato de servicio.
 
 No se considera RES-012 cerrado con estas evidencias.
