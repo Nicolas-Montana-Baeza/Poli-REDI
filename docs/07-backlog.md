@@ -1970,7 +1970,7 @@ Registrar confirmaciones de participantes unicos, mantener la solicitud grupal e
 - [x] `OPEN_USE` no solicita confirmaciones de participantes.
 - [x] El cliente no puede forzar `CONFIRMED` ni declarar un conteo arbitrario.
 - [x] Se rechaza una confirmacion que supere la capacidad del recurso cuando corresponda.
-- [ ] El solicitante puede ver el avance y los errores recuperables.
+- [x] El solicitante puede ver el avance y los errores recuperables.
 - [x] Si una retirada valida reduce el conteo de 10 a 9 despues de haber confirmado, la reserva conserva `CONFIRMED` y cambia a `AT_RISK`.
 - [ ] Confirmar o retirar despues del limite configurado se rechaza sin cambiar el conteo.
 - [ ] El valor inicial del limite es una hora antes del inicio y un cambio autorizado se refleja en las solicitudes posteriores aplicables.
@@ -1978,7 +1978,7 @@ Registrar confirmaciones de participantes unicos, mantener la solicitud grupal e
 - [x] Mientras esta `PENDING`, el horario aparece ocupado para solicitudes incompatibles.
 - [x] Exactamente una hora antes se admite el ultimo cambio; despues se rechaza.
 - [x] Al vencer bajo el minimo cambia a `CANCELLED`, libera horario y oportunidad semanal.
-- [ ] Un usuario normal no puede cambiar el plazo ni los recursos sujetos a confirmacion.
+- [x] Un usuario normal no puede cambiar el plazo ni los recursos sujetos a confirmacion.
 - [x] `go test ./...` pasa.
 - [x] `npm test` pasa.
 - [x] `npm run build` pasa.
@@ -2193,6 +2193,37 @@ tras superar el límite y de cálculo posterior al bloqueo.
 
 **Resultado:** 15/19 criterios aceptados.
 Quedan pendientes 08, 10, 11 y 16.
+
+### Evidencia consolidada RES-008 — criterios 08 y 16
+
+<!-- RES008-TURBO-08-16-20261125 -->
+
+**Fecha:** 25-11-2026.
+
+**Criterio 08 — Avance y errores recuperables:**
+Vitest ejecutó correctamente los componentes Vue,
+incluidas las cinco pruebas de `JoinReservationView`.
+La interfaz presenta progreso, mínimo, capacidad,
+estado y errores de incorporación. La respuesta de error
+del backend se muestra sin perder la posibilidad de
+consultar nuevamente o corregir la operación.
+
+**Criterio 16 — Autorización administrativa:**
+Prueba HTTP `TestRES008PolicyAdminAuthorizationHTTP`
+PASS en alcance FULL. Los endpoints GET y POST de
+`/api/admin/reservation-policies` rechazan usuarios
+no autenticados (401) y usuarios normales (403).
+La publicación está protegida por `RequireAdmin()`
+antes de procesar los cambios del plazo o de recursos.
+
+**Commit de prueba HTTP:** `550e0b4`.
+
+**Regresión:** frontend Vitest, pruebas unitarias,
+build Vite, Go tests, vet y build PASS.
+
+**Resultado:** 17/19 criterios aceptados.
+Solo permanecen pendientes los criterios 10 y 11.
+RES-008 continúa abierto hasta su verificación integral.
 
 ## RES-009 - Definir zona horaria de negocio para reservas
 
