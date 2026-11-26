@@ -163,3 +163,79 @@ después de una transferencia de control.
 
 La prueba S5-E1 será el caso de regresión
 contra el cual se evaluará la mitigación.
+
+## Resultado experimental S5-E2
+
+**Fecha:** 2026-11-26.
+
+**Estado:** PROTOTIPO TRANSACCIONAL VALIDADO EN LABORATORIO.
+
+Prueba:
+`TestSEC006S5EpochBarrierEphemeral`
+
+Ejecutor:
+`infra/local/quadlet/verify-sec006-s5-epoch-barrier-ephemeral.sh`
+
+Entorno:
+- PostgreSQL 16.15.
+- Podman rootless.
+- Dos bases de destino efimeras.
+- Puerto restringido a loopback.
+- Tablas de fencing e historial simuladas.
+
+### Resultados
+
+1. El escritor antiguo bloquea la fila de epoch
+   dentro de su transaccion de DDL.
+2. La perdida de coordinacion libera el advisory lock.
+3. El nuevo coordinador puede adquirir ese advisory lock.
+4. La actualizacion de epoch espera la liberacion
+   del bloqueo transaccional antiguo.
+5. Tras terminar la transaccion antigua, se instala
+   epoch 2 en ambas bases.
+6. Un snapshot antiguo recibe SQLSTATE 40001.
+7. Los escritores cooperativos con epoch 1
+   son rechazados.
+8. Los escritores autorizados con epoch 2
+   confirman DDL e historial correctamente.
+
+Evidencia:
+
+`SEC006-S5-E2-EPOCH-BARRIER-LAB-PASS`
+
+`SEC006-S5-EPHEMERAL-ISOLATION-PASS`
+
+Codigo de salida: 0.
+
+### Interpretacion
+
+El bloqueo de fila mantenido durante toda la
+transaccion permite que una transferencia cooperativa
+espere a los escritores antiguos antes de instalar
+una nueva generacion.
+
+Obtener el advisory lock no equivale a completar
+la transferencia de control.
+
+### Limitaciones
+
+- Los epochs se actualizan por separado entre bases.
+- No se ha probado recuperacion de promocion parcial.
+- No se ha validado el protocolo ante commits inciertos.
+- No se han definido privilegios productivos de fencing.
+- No se garantiza que todos los escritores respeten
+  la barrera mientras no existan controles efectivos.
+- No se ha integrado la barrera en applyNext.
+- El experimento no acredita fencing productivo global.
+
+### Proximo experimento S5-E3
+
+Inyectar una falla entre la promocion de la primera
+y la segunda base, y verificar que el sistema no
+declare autorizada una transferencia parcial.
+
+La recuperacion debe ser idempotente, verificable
+y segura frente a generaciones obsoletas.
+
+El comando apply permanece deshabilitado.
+No se autoriza desplegar migraciones persistentes.
