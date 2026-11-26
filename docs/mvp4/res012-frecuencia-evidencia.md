@@ -3,7 +3,7 @@
 ## Estado
 
 - Rama: `feature/mvp4`.
-- Evidencia comprobada: 10 de 17 criterios.
+- Evidencia comprobada: 11 de 17 criterios.
 - Motor vigente: PostgreSQL 16.
 - Zona institucional: `America/Santiago`.
 - La referencia a SQL Server/Azure SQL se reemplaza en el
@@ -46,6 +46,25 @@ Commit `38ddb46`.
 - Se confirmó una ejecución; esto no equivale a una
   exploración exhaustiva de todos los interleavings.
 
+## Frecuencia histórica PostgreSQL 16
+
+Commit `f71b2f7`.
+
+Prueba:
+`backend/internal/services/res012_historical_frequency_pg16_integration_test.go`
+
+- Reserva PENDING vinculada a la política A.
+- Publicación autorizada de política B con nueva frecuencia.
+- La reserva A conserva su `policy_id` y frecuencia original.
+- El rechazo continúa utilizando la fecha permitida por A.
+- La cancelación libera la oportunidad.
+- La nueva reserva utiliza la política B.
+- Ejecución real aprobada contra PostgreSQL 16 efímero.
+
+La prueba valida el versionado histórico de frecuencia,
+pero no demuestra todavía por HTTP todos los límites
+de la ventana reservable.
+
 ## Alcance pendiente
 
 - Prueba HTTP adversarial para demostrar que `userId` y
@@ -54,8 +73,6 @@ Commit `38ddb46`.
 - Verificar nueva solicitud desde la siguiente fecha permitida.
 - Respuesta HTTP con próxima fecha institucional.
 - Prueba de manipulación del cliente contra el servidor.
-- Publicación autorizada de nueva frecuencia y comprobación
-  de la política histórica original.
 - Validación restante contra el contrato de servicio.
 
 No se considera RES-012 cerrado con estas evidencias.

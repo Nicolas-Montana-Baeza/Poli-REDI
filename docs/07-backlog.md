@@ -1,4 +1,4 @@
-# Poli-REDI - Backlog maestro
+﻿# Poli-REDI - Backlog maestro
 
 
 > **Nota EV-011 (2026-08-20):** este backlog contiene tareas cerradas durante la etapa Azure SQL de julio de 2026. Esas entradas se conservan como evidencia historica y no deben reinterpretarse como arquitectura vigente. PostgreSQL 16 es ahora la fuente de verdad. Las tareas nuevas deben usar migraciones `PG16_*`; los restos T-SQL se consideran deuda de migracion.
@@ -2472,7 +2472,7 @@ Limitar las fechas reservables al periodo institucional configurado y rechazar n
 
 - [x] Dos solicitudes concurrentes del mismo usuario fueron ejecutadas contra Azure SQL: una se creo y la otra fue rechazada por la proteccion de frecuencia, conservando una sola solicitud activa.
 - [x] La reserva activa fue cancelada desde el frontend y una nueva solicitud del mismo usuario pudo crearse, verificando de punta a punta que `CANCELLED` libera la oportunidad.
-- [ ] Falta verificar que una solicitud historica conserve `request_frequency_days` de su `policy_id` despues de publicar una politica nueva con una frecuencia diferente.
+- [x] Una solicitud historica conserva `request_frequency_days` de su `policy_id` despues de publicar una politica nueva con frecuencia diferente; integracion PostgreSQL 16 aprobada en `f71b2f7`.
 
 ---
 
