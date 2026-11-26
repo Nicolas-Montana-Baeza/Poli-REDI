@@ -2436,7 +2436,7 @@ Definir y aplicar en backend las reglas institucionales minimas de duracion e in
 
 Prioridad: P0
 Labels: `reservas`, `reglas-negocio`, `backend`, `frontend`, `mvp2`, `needs-architecture`
-Estado sugerido: Implemented; VERIFICADO LOCALMENTE, integracion SQL/Azure pendiente
+Estado: Implementado; pruebas de servicio y PostgreSQL 16 efimero aprobadas. Demostracion manual pendiente.
 
 ### Contexto
 
@@ -2450,14 +2450,14 @@ Limitar las fechas reservables al periodo institucional configurado y rechazar n
 
 - [x] La regla usa exclusivamente la identidad autenticada.
 - [x] Con el valor vigente de siete dias, un martes admite fechas desde ese martes hasta el lunes siguiente inclusive y rechaza el martes posterior.
-- [ ] Una solicitud relevante creada un martes impide crear otra hasta el lunes siguiente inclusive, con independencia de la fecha reservada.
+- [x] Una solicitud relevante creada un martes impide crear otra hasta el lunes siguiente inclusive, con independencia de la fecha reservada.
 - [x] Una solicitud `PENDING` consume la oportunidad desde su creacion.
 - [x] Al pasar a `CANCELLED`, deja de consumirla y la proxima fecha permitida se recalcula con las demas solicitudes vigentes.
-- [ ] Desde el martes siguiente, la nueva solicitud puede continuar si cumple las demas reglas.
+- [x] Desde el martes siguiente, la nueva solicitud puede continuar si cumple las demas reglas.
 - [x] El rechazo comunica la proxima fecha permitida en `America/Santiago`.
 - [x] Solicitudes de otro usuario no afectan el resultado.
 - [x] El servidor mantiene la regla aunque el cliente sea manipulado.
-- [ ] Un cambio autorizado del numero de dias modifica tanto la ventana reservable como la siguiente fecha permitida sin reinterpretar reservas historicas.
+- [x] Un cambio autorizado del numero de dias modifica tanto la ventana reservable como la siguiente fecha permitida sin reinterpretar reservas historicas.
 - [x] Existen pruebas del limite inclusivo por fecha, cambio de fecha y horario de verano.
 
 ### Decision de producto cerrada

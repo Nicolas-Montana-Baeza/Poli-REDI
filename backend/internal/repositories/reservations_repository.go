@@ -439,6 +439,20 @@ func AddReservationWithPolicy(
 	reservation models.Reservation,
 	validate func(models.ReservationPolicy) error,
 ) (models.Reservation, error) {
+	return AddReservationWithPolicyAt(
+		reservation,
+		businessclock.Now(),
+		validate,
+	)
+}
+
+// AddReservationWithPolicyAt mantiene un instante temporal
+// consistente para la validacion de frecuencia.
+func AddReservationWithPolicyAt(
+	reservation models.Reservation,
+	now time.Time,
+	validate func(models.ReservationPolicy) error,
+) (models.Reservation, error) {
 
 	ctx := context.Background()
 
@@ -632,8 +646,6 @@ func AddReservationWithPolicy(
 				0,
 				frequencyDays,
 			)
-
-			now := businessclock.Now()
 
 			today := time.Date(
 				now.Year(),

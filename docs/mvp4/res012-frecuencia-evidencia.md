@@ -3,7 +3,7 @@
 ## Estado
 
 - Rama: `feature/mvp4`.
-- Evidencia comprobada: 14 de 17 criterios.
+- Evidencia comprobada: 17 de 17 criterios del backlog.
 - Motor vigente: PostgreSQL 16.
 - Zona institucional: `America/Santiago`.
 - La referencia a SQL Server/Azure SQL se reemplaza en el
@@ -87,10 +87,60 @@ Resultados:
 Alcance: el contexto de usuario fue inyectado en Fiber.
 No constituye una prueba de firma JWT ni de Entra ID.
 
-## Alcance pendiente
+## Evidencia adicional de límites temporales
 
-- Cobertura real del límite temporal por día de creación.
-- Verificar nueva solicitud desde la siguiente fecha permitida.
-- Validación restante contra el contrato de servicio.
+### Contrato de servicio
 
-No se considera RES-012 cerrado con estas evidencias.
+Prueba: `res012_calendar_contract_test.go`.
+
+- Ocho casos aprobados.
+- Política A: ventana de 7 días.
+- Política B: ventana de 10 días.
+- Verificación inclusiva de los límites calendario.
+- Ejecución determinista en `America/Santiago`.
+
+Resultado: PASS (8/8).
+
+### Frecuencia integrada PostgreSQL 16
+
+Prueba:
+`res012_frequency_boundary_pg16_integration_test.go`.
+
+Ejecutor:
+`infra/local/quadlet/verify-res012-ephemeral.sh boundary`.
+
+- PostgreSQL 16 efímero y guarda de aislamiento.
+- Política A: ventana de 14 días y frecuencia de 7.
+- Rechazo el día anterior a la habilitación.
+- Aceptación desde el primer día permitido.
+- Conservación de `policy_id` y frecuencia histórica de A.
+- Política B: ventana y frecuencia de 10 días.
+
+Resultado: `RES012-PG16-boundary-PASS`.
+
+La evaluación temporal de Go utiliza un reloj controlado;
+PostgreSQL conserva su reloj real. No constituye una
+simulación integral del avance del reloj de la base.
+
+### Estado de acreditación
+
+Base formal anterior: 14 de 17 criterios.
+
+Conciliacion con `docs/07-backlog.md`, lineas 2453, 2456 y 2460:
+
+- 2453: frecuencia desde la fecha de creacion, limites calendario
+  y rechazo antes de la fecha habilitada.
+- 2456: insercion PostgreSQL 16 aceptada desde el limite evaluado.
+- 2460: politicas A/B con frecuencias distintas, ventana configurable
+  y conservacion de `policy_id` historico.
+
+Resultado: 17 de 17 criterios del backlog acreditados mediante
+evidencia automatizada combinada.
+
+Limitacion: la prueba integrada de frontera usa ventana de 14 dias
+para aislar la frecuencia de 7 dias. La ventana de 7 dias se prueba
+separadamente a nivel de servicio. No se simulo el avance simultaneo
+de los relojes Go y PostgreSQL ni se reejecuto la demo manual.
+
+Las filas pendientes de `docs/12-checklist-demo-mvp1.md`
+permanecen pendientes de demostracion manual.

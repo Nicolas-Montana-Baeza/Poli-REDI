@@ -246,7 +246,7 @@ func createReservationAt(
 	// No se mantiene una segunda validacion basada en las tablas legacy
 	// workshops/workshop_enrollments de SQL Server.
 
-	createdReservation, err := repositories.AddReservationWithPolicy(reservation, func(policy models.ReservationPolicy) error {
+	createdReservation, err := repositories.AddReservationWithPolicyAt(reservation, now, func(policy models.ReservationPolicy) error {
 		return validateReservationPolicySnapshot(reservation, now, policy)
 	})
 
