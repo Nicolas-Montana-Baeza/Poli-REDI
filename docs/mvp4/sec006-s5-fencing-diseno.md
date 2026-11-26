@@ -239,3 +239,83 @@ y segura frente a generaciones obsoletas.
 
 El comando apply permanece deshabilitado.
 No se autoriza desplegar migraciones persistentes.
+
+## Resultado experimental S5-E3
+
+**Fecha:** 2026-11-26.
+
+**Estado:** RECUPERACION COOPERATIVA VALIDADA EN LABORATORIO.
+
+Prueba:
+`TestSEC006S5PartialTakeoverRecoveryEphemeral`
+
+Ejecutor:
+`infra/local/quadlet/verify-sec006-s5-partial-takeover-ephemeral.sh`
+
+### Entorno
+
+- PostgreSQL 16.15.
+- Podman rootless.
+- Bases de coordinacion y dos destinos efimeros.
+- Puerto publicado exclusivamente en loopback.
+- Tablas de control y fencing simuladas.
+
+### Resultados
+
+1. Se registra una transferencia en fase preparing.
+2. La base A pasa a epoch 2.
+3. La base B permanece en epoch 1.
+4. Se termina la conexion del coordinador inicial.
+5. La compuerta cooperativa rechaza autorizaciones
+   mientras la transferencia sigue incompleta.
+6. La recuperacion reintenta A y completa B.
+7. Los reintentos no incrementan indebidamente epoch.
+8. Se comprueba epoch 2 en ambas bases.
+9. El coordinador activa epoch 2.
+10. La compuerta cooperativa rechaza epoch 1
+    y acepta epoch 2.
+
+Evidencia:
+
+`SEC006-S5-E3-PARTIAL-RECOVERY-LAB-PASS`
+
+`SEC006-S5-EPHEMERAL-ISOLATION-PASS`
+
+Codigo de salida: 0.
+
+### Limitaciones criticas
+
+El laboratorio utiliza una compuerta cooperativa.
+
+Durante preparing, una base sin promocionar puede
+conservar epoch 1 y admitir operaciones que omitan
+la comprobacion de coordinacion global.
+
+La funcion experimental authorized comprueba el
+estado del coordinador y la fila local por separado.
+Ademas, libera su transaccion antes de devolver
+el resultado de autorizacion.
+
+Por tanto, existe una ventana entre la comprobacion
+de autorizacion y una eventual escritura posterior.
+
+Este experimento NO demuestra fencing atomico.
+
+Tampoco demuestra:
+- Recuperacion ante COMMIT de resultado incierto.
+- Revocacion de transacciones que omiten la barrera.
+- Seguridad frente a alteraciones no autorizadas.
+- Garantias productivas entre multiples bases.
+- Integracion segura con applyNext.
+
+### Proximo experimento S5-E4
+
+Reproducir una carrera TOCTOU entre la comprobacion
+cooperativa de autorizacion y el COMMIT posterior.
+
+Demostrar el riesgo y evaluar una barrera efectiva
+que se mantenga durante toda la transaccion de
+DDL e historial.
+
+El comando apply permanece deshabilitado.
+No se autoriza ningun despliegue persistente.
