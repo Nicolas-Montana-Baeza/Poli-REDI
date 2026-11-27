@@ -663,3 +663,106 @@ ni seguridad frente a todos los fallos de red.
 Validar los limites del protocolo TCP instrumentado
 y definir la integracion segura de recuperacion,
 privilegios y fencing transaccional.
+
+## Resultado experimental S5-E7B
+
+**Fecha:** 2026-11-26.
+
+**Estado:** FRONTERA DE PRIVILEGIOS VALIDADA
+EN LABORATORIO.
+
+Prueba:
+`TestSEC006S5E7PrivilegeBoundaryEphemeral`
+
+Ejecutor:
+`infra/local/quadlet/verify-sec006-s5-privilege-boundary-ephemeral.sh`
+
+### Entorno
+
+- PostgreSQL 16.15.
+- Podman rootless.
+- Cluster y bases exclusivamente efimeros.
+- Puerto PostgreSQL limitado a loopback.
+- Roles, tablas e historial sinteticos.
+- Principal privilegiado: superusuario efimero.
+
+### Resultados
+
+1. Un rol restringido no puede crear tablas
+   en un esquema sin privilegio CREATE.
+2. El mismo rol no puede insertar historial
+   sin privilegio INSERT.
+3. Tampoco puede modificar el epoch
+   sin privilegio UPDATE.
+4. Una lectura SELECT simple esta permitida.
+5. SELECT FOR UPDATE se rechaza si faltan
+   los privilegios requeridos.
+6. Una sesion mantiene el advisory lock SEC-006.
+7. Otra sesion privilegiada no adquiere ese lock.
+8. Esa sesion ejecuta DDL directo de todos modos.
+9. El principal privilegiado tambien modifica
+   el fencing fuera del protocolo cooperativo.
+
+### Evidencia
+
+`SEC006-S5-E7-PRIVILEGE-BOUNDARY-LAB-PASS`
+
+`SEC006-S5-EPHEMERAL-ISOLATION-PASS`
+
+Codigo de salida: 0.
+
+### Hallazgo E7-003
+
+El advisory lock es cooperativo y no equivale
+a un control de acceso SQL.
+
+Los privilegios de PostgreSQL pueden restringir
+DDL, modificaciones de historial y fencing.
+
+Un principal con privilegios suficientes puede
+omitir la coordinacion implementada en Go.
+
+### Limites
+
+El principal privilegiado del experimento es
+un superusuario del cluster descartable.
+
+No se han medido los permisos efectivos
+de poliredi_owner en una instalacion real.
+
+No se demuestra que un rol operativo de Poli-REDI
+pueda explotar esta misma ruta.
+
+El ensayo tampoco acredita fencing global
+productivo entre distintas bases.
+
+### Requisitos previos a produccion
+
+- Separar credenciales operativas y migradoras.
+- Limitar el acceso al principal migrador.
+- Evaluar permisos efectivos, no solo GRANT aislados.
+- Impedir que la aplicacion modifique fencing
+  o historial sin autorizacion.
+- Mantener bloqueo transaccional durante DDL.
+- Resolver COMMIT incierto antes de reintentar.
+- Alinear los contratos de principal del preflight
+  y de withMigrationLock.
+- Documentar que la coordinacion no restringe
+  por si misma a los propietarios privilegiados.
+
+### Proximo experimento S5-E7C
+
+Aplicar la secuencia oficial de migraciones
+en un PostgreSQL exclusivamente efimero y
+examinar los permisos efectivos resultantes.
+
+Verificar mediante pruebas negativas los
+roles operativos y los propietarios de funciones.
+
+No modificar migraciones SQL oficiales.
+
+### Restricciones vigentes
+
+El comando apply permanece deshabilitado.
+No se autoriza despliegue persistente.
+No se habilita fencing productivo.
