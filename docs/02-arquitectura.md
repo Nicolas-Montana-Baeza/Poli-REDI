@@ -86,13 +86,21 @@ La base vigente es PostgreSQL 16. Los scripts y modulos SQL Server/Azure SQL se 
 Estructura canonica vigente:
 
 - `database/postgres/bootstrap/`: configuracion inicial de roles.
-- `database/postgres/migrations/`: cadena `PG16_0001` a `PG16_0015`.
+- `database/postgres/migrations/`: catálogo versionado `PG16_0001`
+  a `PG16_0029`, incluidos los cambios MVP3, SEC-006,
+  REP-002 e INFRA-007.
 - `database/postgres/seed/`: datos iniciales de desarrollo.
 - `database/postgres/check/`: verificaciones SQL disponibles.
 
 Los scripts `database/schema.sql`, `database/seed.sql` y `database/drop.sql` pertenecen a la etapa historica SQL Server/Azure SQL y no deben utilizarse para inicializar PostgreSQL.
 
-**Limitacion de instalacion:** `infra/local/quadlet/install.sh` copia las migraciones hasta `PG16_0010`. No constituye por si solo un bootstrap completo de MVP3. Las migraciones `PG16_0011` a `PG16_0015` requieren un procedimiento controlado y verificable; no se deben aplicar automaticamente sobre una base existente sin respaldo y revision.
+**Limitación de instalación:** `infra/local/quadlet/install.sh`
+prepara una base nueva mediante `PG16_0001` a `PG16_0015` y
+`PG16_0029`. No incluye automáticamente `PG16_0016` a `PG16_0028`
+y no actualiza bases existentes. La instalación completa de MVP4,
+las migraciones incrementales y el despliegue institucional
+requieren un procedimiento independiente, respaldo validado y
+autorización explícita.
 
 La base aplica reglas criticas mediante constraints, indices, triggers y vistas:
 

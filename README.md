@@ -169,7 +169,19 @@ El provisionamiento limpio aplica:
 - bootstrap del rol local;
 - `PG16_0001` a `PG16_0003`;
 - seed MVP1;
-- `PG16_0004` a `PG16_0010`.
+- `PG16_0004` a `PG16_0015`;
+- `PG16_0029` para restringir permisos de auditoría.
+
+El instalador prepara únicamente una base con volumen vacío.
+No incorpora automáticamente las migraciones `PG16_0016` a
+`PG16_0028` ni actualiza bases existentes. No es un
+procedimiento de despliegue productivo de MVP4.
+
+**Precaución:** Quadlet y el stack Podman Compose documentado
+pueden referenciar el mismo volumen PostgreSQL. No ejecutar
+el instalador mientras el stack lo utiliza. Consultar
+`docs/01-instalacion-y-ejecucion.md` y
+`docs/10-guia-redeploy.md` antes de intervenir.
 
 `MVP_SCOPE` controla la superficie HTTP y no reduce el esquema fisico. El
 instalador conserva `mvp1` como valor seguro por defecto.

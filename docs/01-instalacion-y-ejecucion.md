@@ -52,9 +52,13 @@ Por tanto, **no es una instancia aislada del stack integrado**. No ejecutar
 volumen. Nunca iniciar dos servidores PostgreSQL sobre un mismo directorio de
 datos ni borrar/recrear ese volumen como procedimiento de actualizacion.
 
-En un directorio de datos inicialmente vacio, el instalador Quadlet copia el
-bootstrap local, las migraciones `PG16_0001` a `PG16_0010` y el seed MVP1.
-No contempla las cinco migraciones posteriores de MVP3.
+En un directorio de datos inicialmente vacio, el instalador Quadlet copia
+el bootstrap local, el seed MVP1, las migraciones `PG16_0001` a
+`PG16_0015` y `PG16_0029` (endurecimiento de permisos de auditoría).
+
+No incorpora automáticamente `PG16_0016` a `PG16_0028`, asociadas
+a SEC-006 y REP-002. Por tanto, no constituye un bootstrap completo
+de MVP4 ni una herramienta de actualización de bases persistentes.
 
 Variables privadas del mecanismo Quadlet:
 
@@ -63,13 +67,16 @@ Variables privadas del mecanismo Quadlet:
 ~/.config/poli-redi/backend.env
 ```
 
-Para pruebas reproducibles sin afectar la instancia habitual existe un
-verificador **efimero de MVP2**. La provision completa de MVP3 con aislamiento,
-respaldo y comprobaciones se mantiene pendiente en `INFRA-007`.
+Para pruebas reproducibles sin afectar la instancia habitual existe
+un verificador **efímero de MVP2**. También existen verificadores
+PostgreSQL 16 para MVP3 y módulos de MVP4. Sus resultados
+son evidencia local, no certificación de instalación productiva
+ni restauración completa de la instancia habitual.
 
 ## Estado de migraciones
 
-Migraciones PostgreSQL presentes:
+Migraciones iniciales MVP1-MVP3 (listado parcial; el catálogo
+canónico completo está en `database/postgres/migrations/`):
 
 ```txt
 PG16_0001_mvp1_baseline.sql
@@ -89,8 +96,10 @@ PG16_0014_mvp3_user_access_audit.sql
 PG16_0015_mvp3_user_role_audit.sql
 ```
 
-El instalador Quadlet automatiza la cadena `0001` a `0010` en un volumen
-nuevo y genera `MVP_SCOPE=mvp1` como valor conservador.
+El instalador Quadlet incorpora `0001` a `0015` y `0029` en su
+preparación de un volumen nuevo. Genera `MVP_SCOPE=mvp1`
+como valor conservador. Esto no prueba ni autoriza aplicar
+migraciones sobre una base existente.
 
 Los scripts de inicializacion de PostgreSQL se ejecutan al inicializar un
 directorio de datos vacio; no se repiten al reiniciar un volumen existente.
@@ -108,8 +117,9 @@ precondiciones y privilegios sean correctos y que el runtime sea compatible.
 ### Preparar una base PostgreSQL nueva
 
 Requiere bootstrap, migraciones en orden, seed adecuado y validacion del
-esquema. La automatizacion actual de Quadlet llega a MVP2; la de MVP3 esta
-pendiente (`INFRA-007`).
+esquema. Quadlet prepara `0001` a `0015` y `0029` en volumen nuevo.
+El procedimiento completo de adopción/actualización MVP4 permanece
+pendiente y no está autorizado para entornos persistentes.
 
 ### Actualizar una base PostgreSQL existente
 

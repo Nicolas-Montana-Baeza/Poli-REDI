@@ -586,6 +586,29 @@ La refactorizacion integral `ARCH-V2-001` permanece diferida a V2.
 
 El MVP4 se considerara cerrado para la entrega del prototipo cuando exista trazabilidad consistente entre requisitos, codigo y pruebas; documentacion vigente de arquitectura, instalacion y despliegue; riesgos tecnicos priorizados y tratados segun su criticidad; evidencia reproducible de validacion; y cumplimiento del alcance de reportes e infracciones acordado para el incremento. El cierre del prototipo no acredita por si solo la puesta en produccion institucional.
 
+### Corte de seguimiento MVP4 — 2026-11-27
+
+- REP-001: cinco criterios satisfechos; cierre funcional local.
+- REP-002: cierre técnico local, con integración PostgreSQL
+  y regresión frontend; habilitación operativa no autorizada.
+- BACK-021 y BACK-022: validación funcional del prototipo.
+- SEC-006: fase experimental congelada en `9ec0a3a`;
+  migrador `apply` deshabilitado.
+- QA: pruebas Go y `go vet` aprobadas; frontend 44 pruebas
+  unitarias y 115 de componentes aprobadas; build PASS.
+- CI: workflow versionado en `65be4c3`, publicado en GitHub.
+  La ejecución remota `45925722135` no inició sus jobs
+  por un bloqueo de facturación de la cuenta.
+- Instalación y despliegue: guías existentes reconciliadas.
+  No se acredita una instalación completa de MVP4, una
+  restauración productiva ni un corte institucional.
+
+El estado del incremento permanece en precierre técnico.
+No se reabren automáticamente los módulos validados.
+EV-010 y OPS-001 requieren decisiones institucionales.
+
+Referencia: `docs/mvp4/cierre-tecnico-mvp4.md`.
+
 ## Dependencias entre MVPs
 
 MVP2 utiliza la base tecnica de MVP1. MVP3 amplia las capacidades administrativas sobre los flujos de reservas e infraestructura existentes. MVP4 consolida calidad, documentacion, seguridad, despliegue y funcionalidades complementarias sin reabrir automaticamente los modulos cerrados de MVP3.

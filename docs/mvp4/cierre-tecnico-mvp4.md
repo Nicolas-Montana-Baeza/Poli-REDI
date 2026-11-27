@@ -131,7 +131,15 @@ El workflow ejecuta pruebas Go, análisis
 estático, pruebas frontend y compilación.
 
 Validación local: PASS.
-Validación remota GitHub Actions: PENDIENTE.
+Validación remota GitHub Actions: BLOQUEADA EXTERNAMENTE.
+
+Ejecución `45925722135`, commit `4bfcfb4`.
+Frontend y backend no iniciaron sus jobs. GitHub informó:
+`The job was not started because your account is locked
+due to a billing issue.`
+
+No se interpreta este resultado como fallo de pruebas.
+Tampoco se declara CI remoto aprobado.
 
 ## 6. Infraestructura
 
@@ -141,13 +149,19 @@ fuente de verdad vigente.
 La documentación debe conservar el carácter
 histórico de la anterior arquitectura Azure SQL.
 
-Pendiente de acreditar para cierre completo:
+Documentación reconciliada a 2026-11-27:
 
-- Guías de instalación y actualización vigentes.
-- Coherencia de migraciones PostgreSQL.
-- Procedimiento reproducible de despliegue.
-- Respaldo, recuperación y rollback.
-- Validación de la demo objetivo.
+- README, instalación, arquitectura y guía de redespliegue.
+- Catálogo `PG16_0001` a `PG16_0029` identificado.
+- Alcance real del instalador Quadlet diferenciado de MVP4.
+- Stack Podman Compose y volumen persistente documentados.
+
+Continúan sin acreditarse:
+
+- Bootstrap y actualización integral de MVP4 en destino.
+- Restauración y rollback productivos probados.
+- Validación final de la demo objetivo.
+- Autorización de despliegue institucional.
 
 No ejecutar migraciones sobre bases persistentes
 como parte del cierre documental.
@@ -169,13 +183,14 @@ el cierre técnico local del prototipo.
 Antes de declarar el MVP4 completamente
 cerrado se requiere:
 
-1. Verificar GitHub Actions en remoto.
-2. Reconciliar la documentación de entrega,
-   instalación, arquitectura y roadmap.
-3. Clasificar las brechas de infraestructura
-   según su impacto en la entrega del prototipo.
-4. Emitir una conclusión final diferenciando
-   cierre técnico y operación institucional.
+1. Resolver el bloqueo externo de GitHub Actions
+   y ejecutar los jobs remotos.
+2. Verificar las guías reconciliadas mediante revisión
+   técnica antes de aprobar un despliegue.
+3. Acreditar el procedimiento de instalación y
+   recuperación aplicable al entorno objetivo.
+4. Emitir la conclusión final diferenciando
+   prototipo local y operación institucional.
 
 ## 9. Estado
 

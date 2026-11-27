@@ -259,3 +259,34 @@ Azure Static Web Apps, Azure App Service, Azure SQL, SQL Server y Docker aparece
 en documentos de evolución y evidencia de julio de 2026. Esas referencias son
 válidas solo como historia del proyecto. PostgreSQL 16, Podman Compose, Caddy,
 systemd y Tailscale Funnel forman la arquitectura desplegada vigente.
+
+## Estado de entrega MVP4 — 2026-11-27
+
+Esta guía describe el stack self-hosted existente administrado
+desde el repositorio independiente `poliredi-infra`.
+
+El volumen `poliredi-postgres-mvp1-data` es persistente y
+compartido con la configuración Quadlet histórica. No iniciar
+dos servidores PostgreSQL sobre él ni ejecutar `down -v`.
+
+La documentación de respaldo identifica la necesidad de
+generar un dump custom y verificar su catálogo con
+`pg_restore --list`. Esa comprobación por sí sola no
+demuestra una restauración completa.
+
+No existe en este cierre evidencia de un rollback productivo
+integral probado sobre la instancia habitual. La recuperación
+mediante Quadlets históricos requiere corregir la red y el
+alias de PostgreSQL; restaurar solamente sus archivos no
+es un procedimiento seguro.
+
+Las migraciones SEC-006 y REP-002 probadas en PostgreSQL
+efímero no quedan autorizadas para aplicación automática
+sobre el volumen persistente.
+
+Referencias:
+- `docs/01-instalacion-y-ejecucion.md`
+- `docs/mvp4/cierre-tecnico-mvp4.md`
+
+Estado: documentación de operación reconciliada;
+despliegue y rollback institucionales no acreditados.
