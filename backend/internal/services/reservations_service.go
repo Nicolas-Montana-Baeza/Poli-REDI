@@ -41,7 +41,12 @@ func GetAvailabilityItems(from, to time.Time, userID int, isAdmin bool) ([]model
 	if err := runReservationHousekeeping(); err != nil {
 		return nil, err
 	}
+	return getAvailabilityItemsReadOnly(from, to, userID, isAdmin)
+}
 
+// getAvailabilityItemsReadOnly no llama al housekeeping, por lo tanto una
+// pantalla de consulta no produce modificaciones en la base de datos.
+func getAvailabilityItemsReadOnly(from, to time.Time, userID int, isAdmin bool) ([]models.AvailabilityItem, error) {
 	reservations, err := repositories.GetActiveReservationsForAvailability(from, to, userID, isAdmin)
 
 	if err != nil {

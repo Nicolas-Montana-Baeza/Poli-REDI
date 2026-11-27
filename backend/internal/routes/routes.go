@@ -1,6 +1,7 @@
 package routes
 
 import (
+	"os"
 	"poli-redi-api/internal/appscope"
 	"poli-redi-api/internal/handlers"
 	"poli-redi-api/internal/middleware"
@@ -62,6 +63,12 @@ func registerRoutesCore(
 	// Health permanece público para permitir monitoreo del servicio sin
 	// depender de Microsoft Entra ID ni del modo de autenticación local.
 	api.Get("/health", handlers.GetHealth)
+
+	// DISPLAY-001 es una excepción de solo lectura, deshabilitada por defecto.
+	// Requiere aprobación explícita antes de abrir un endpoint público.
+	if os.Getenv("DISPLAY001_ENABLED") == "true" {
+		api.Get("/public/schedule", handlers.GetPublicSchedule)
+	}
 
 	// Toda la funcionalidad de negocio requiere una identidad autenticada.
 	protected := api.Group("", authMiddleware)

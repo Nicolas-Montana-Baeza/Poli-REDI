@@ -29,6 +29,11 @@ const routes = [
     meta: { requiresAuth: true }
   },
   {
+    path: '/pantalla-informativa',
+    component: () => import('../views/PublicScheduleView.vue'),
+    meta: { public: true }
+  },
+  {
     path: '/reservations',
     component: ReservationsView,
     meta: { requiresAuth: true }

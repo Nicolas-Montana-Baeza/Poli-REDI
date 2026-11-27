@@ -543,6 +543,18 @@ Dependencias: RF-014, RF-024, ADMIN-003.
 
 **Seguimiento:** ADMIN-003 cerrado; búsqueda avanzada de sedes diferida a V2.
 
+### RF-027 - Cronograma informativo de ocupación (DISPLAY-001)
+
+El sistema podrá mostrar en una pantalla independiente el cronograma
+actual de ocupación de recursos, incluyendo reservas, actividades
+institucionales y bloqueos, sin operaciones de escritura.
+
+**Estado:** ampliación posterior al cierre local MVP4; implementación
+candidata, pendiente de pruebas y autorización de exposición pública.
+
+**Historia:** HU-020. **Caso de uso:** CU-012. **Backlog:** DISPLAY-001.
+**Evidencia:** `docs/mvp4/display001-pantalla-informativa.md`.
+
 ## Requisitos no funcionales
 
 ### RNF-001 - Seguridad
@@ -705,6 +717,15 @@ Referencia de seguimiento: `BACK-021`, `BACK-022`.
 **Trazabilidad técnica:** `frontend/src/components/layout/Sidebar.vue`; `frontend/src/components/layout/NotificationBell.vue`
 
 **Seguimiento:** Cerrar BACK-021 y BACK-022 con evidencia visual y funcional.
+
+### RNF-013 - Pantalla pública minimizada y de solo lectura
+
+La pantalla informativa no expondrá nombres, RUT, correos, títulos
+privados, códigos ni identificadores de reservas. El endpoint será
+opt-in, con respuesta allowlist y sin efectos de escritura.
+
+**Estado:** candidato de DISPLAY-001; no autorizado para producción.
+**Relación:** RNF-001, RNF-005, RNF-008, RNF-010.
 
 ## Historias de usuario
 
@@ -983,6 +1004,14 @@ Criterios de aceptacion:
 - Los usuarios no administradores no pueden modificar sedes.
 
 Estado: APROBADA por EV-012; funcionalidad principal implementada y validada para el prototipo MVP3 en `ADMIN-003`. Nota de alcance: la busqueda y filtrado de sedes se difirio a V2.0; el criterio de aceptacion correspondiente sigue pendiente fuera de MVP3.
+
+### HU-020 - Consultar cronograma informativo
+
+Como asistente del polideportivo, quiero mirar la ocupación de los
+espacios en un monitor, sin iniciar sesión ni modificar reservas.
+
+**Criterios:** solo fecha, horarios, recurso y categoría; ningún
+control de escritura; actualización automática; datos privados ausentes.
 
 ## Casos de uso
 
@@ -1351,6 +1380,13 @@ Actor: Administrador.
 Flujo: buscar por nombre y filtrar por sede, tipo,
 modo y estado; consultar la configuracion vigente.
 
+### CU-012 - Visualizar cronograma público
+
+Actor: observador de la pantalla. Precondición: DISPLAY-001 autorizado
+y habilitado. El sistema muestra la ocupación del día en horario de
+Santiago, actualiza automáticamente y no ofrece acciones de reserva.
+Si la API está deshabilitada o falla, muestra un estado seguro.
+
 ## Matriz de trazabilidad inicial
 
 | Requisito | Historias relacionadas | Backlog relacionado |
@@ -1381,7 +1417,9 @@ modo y estado; consultar la configuracion vigente.
 | RF-024 | HU-011, HU-017 | ADMIN-003 |
 | RF-025 | HU-018 | ADMIN-006 |
 | RF-026 | HU-019 | ADMIN-003, API-001 |
-| RNF-008 | HU-003, HU-004 | API-004 |
+| RF-027 | HU-020 | DISPLAY-001 |
+| RNF-013 | HU-020 | DISPLAY-001 |
+| RNF-008 | HU-003, HU-004, HU-020 | API-004, DISPLAY-001 |
 | RNF-009 | HU-003, HU-004, HU-005 | UX-001, UX-002 |
 
 ## Relacion con MVPs

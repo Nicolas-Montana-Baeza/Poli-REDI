@@ -5083,3 +5083,17 @@ respaldo/restauración y cierre documental de seguridad
 de volúmenes.
 
 La instalación operativa existente no fue modificada.
+
+## DISPLAY-001 - Cronograma informativo público
+
+**Clasificación:** ampliación posterior al cierre técnico local MVP4 `d86b361`.
+**Prioridad:** P1 para pantalla física, sujeto a aprobación institucional.
+**Estado:** implementación candidata, pruebas y autorización pendientes.
+
+**Objetivo:** pantalla de solo lectura para exhibir cronograma diario sin
+identificación de personas, datos privados ni operaciones de reserva.
+
+**Requisitos:** RF-027, RNF-001, RNF-005, RNF-008, RNF-010, RNF-013.
+**Historia:** HU-020. **Caso de uso:** CU-012.
+**Evidencia:** `docs/mvp4/display001-pantalla-informativa.md`.
+**Límite:** endpoint deshabilitado por defecto y sin autorización productiva.

@@ -19,6 +19,10 @@ const callbackOwnsLoading = computed(() => {
 })
 
 const showAuthBootstrap = computed(() => {
+  // Un monitor informativo no debe inicializar MSAL ni exigir una sesión.
+  if (route.path === '/pantalla-informativa') {
+    return false
+  }
   if (authStore.loggingOut) {
     return true
   }
