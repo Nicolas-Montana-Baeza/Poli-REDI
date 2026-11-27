@@ -486,3 +486,85 @@ La recuperacion debe distinguir:
 - Resultado todavia no determinable.
 
 No se autoriza despliegue persistente.
+
+## Resultado experimental S5-E6A
+
+**Fecha:** 2026-11-26.
+
+**Estado:** POLITICA EXPERIMENTAL DE RECUPERACION VALIDADA.
+
+Prueba:
+`TestSEC006S5CommitResolutionEphemeral`
+
+Ejecutor:
+`infra/local/quadlet/verify-sec006-s5-commit-resolution-ephemeral.sh`
+
+### Entorno
+
+- PostgreSQL 16.15.
+- Podman rootless.
+- Cluster y bases exclusivamente efimeros.
+- Puerto PostgreSQL limitado a loopback.
+- DDL e historial simulados.
+
+### Resultados
+
+1. Una transaccion confirma correctamente.
+2. La capa experimental oculta el ACK de COMMIT.
+3. La observacion independiente reconoce el
+   DDL y el historial confirmados.
+4. La ausencia de cambios con una transaccion
+   todavia abierta se clasifica indeterminate.
+5. Un ROLLBACK confirmado y la ausencia de
+   cambios habilitan retry_eligible.
+6. La imposibilidad de observar impide reintentos.
+7. La evidencia parcial o un checksum incorrecto
+   impiden reintentos automaticos.
+
+### Evidencia
+
+`SEC006-S5-E6-RECOVERY-POLICY-LAB-PASS`
+
+`SEC006-S5-EPHEMERAL-ISOLATION-PASS`
+
+Codigo de salida: 0.
+
+### Limites de la acreditacion
+
+La perdida del ACK fue simulada artificialmente.
+No se produjo una desconexion TCP durante COMMIT.
+
+El clasificador es experimental y no esta
+integrado en el migrador productivo.
+
+La elegibilidad de reintento exige demostrar
+que la transaccion original ha terminado.
+
+La ausencia de DDL o historial en una observacion
+aislada no prueba, por si sola, que la transaccion
+original haya hecho ROLLBACK.
+
+No se ha acreditado la resolucion de una
+confirmacion de resultado incierto causada
+por una desconexion real.
+
+### Proximo experimento S5-E6B
+
+Inyectar una interrupcion real de comunicacion
+durante el proceso de COMMIT en un cluster
+PostgreSQL exclusivamente desechable.
+
+Observar independientemente:
+- Estado final de la conexion original.
+- DDL confirmado o ausente.
+- Historial confirmado o ausente.
+- Integridad entre DDL e historial.
+
+No realizar reintentos automaticos cuando
+el resultado sea indeterminado.
+
+### Restricciones
+
+El comando apply permanece deshabilitado.
+No se autoriza despliegue persistente.
+No se modifican migraciones oficiales.
