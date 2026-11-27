@@ -178,10 +178,10 @@ a aprobación y planificación formal.
 Estos pendientes no invalidan por sí mismos
 el cierre técnico local del prototipo.
 
-## 8. Condiciones restantes para cierre
+## 8. Condiciones pendientes para validación integrada y productiva
 
-Antes de declarar el MVP4 completamente
-cerrado se requiere:
+Para acreditar la validación integrada final
+y la habilitación institucional se requiere:
 
 1. Resolver el bloqueo externo de GitHub Actions
    y ejecutar los jobs remotos.
@@ -192,15 +192,37 @@ cerrado se requiere:
 4. Emitir la conclusión final diferenciando
    prototipo local y operación institucional.
 
-## 9. Estado
+## 9. Estado y decisión de cierre
 
-PRECIERRE TÉCNICO MVP4.
+**CIERRE TÉCNICO LOCAL MVP4 CON SALVEDADES.**
 
-Funcionalidades prioritarias verificadas.
-Regresiones generales aprobadas.
-CI implementada localmente.
+Fecha: 2026-11-27.
 
-Pendiente consolidación final de entrega.
+Se concluye la consolidación técnica y documental
+del prototipo MVP4 sobre la evidencia local disponible.
 
-No se autoriza por este documento
-el despliegue en producción.
+Resultados:
+
+- Funcionalidades prioritarias validadas localmente.
+- Regresiones backend y frontend aprobadas.
+- Integraciones PostgreSQL efímeras documentadas.
+- CI implementada y publicada.
+- Documentación principal reconciliada.
+- SEC-006 congelado en su cierre experimental.
+
+**Salvedades explícitas:**
+
+- GitHub Actions no pudo iniciar sus jobs por
+  bloqueo externo de facturación.
+- La demo integrada final no está acreditada.
+- No se acredita restauración productiva integral.
+- La instalación y actualización completa de
+  una base MVP4 persistente no están autorizadas.
+- EV-010 y OPS-001 requieren decisión institucional.
+
+Este cierre no certifica producción, no autoriza
+migraciones persistentes ni habilita SEC-006 apply.
+
+La fase de implementación y consolidación local
+del prototipo MVP4 se considera concluida
+con las limitaciones anteriores registradas.

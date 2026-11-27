@@ -53,7 +53,7 @@ La condicion `AT_RISK` permite que futuros incrementos de notificaciones reaccio
 | MVP 1 | Base tecnica funcional | Dejar frontend, backend, base de datos, autenticacion, seguridad minima y demo online operando con datos reales. | Reabierto para pulido final |
 | MVP 2 | Flujo usuario completo | Permitir que un usuario normal consulte disponibilidad, solicite, confirme por participantes cuando corresponda, cancele y revise su informacion. | Avanzado; UX principal unificado |
 | MVP 3 | Administracion institucional | Completar calendario institucional, bloqueos, recursos y gestion administrativa. | Cerrado tecnicamente para prototipo (2026-10-24) |
-| MVP 4 | Entrega, calidad y soporte | Completar reportes, notificaciones, pruebas, documentacion y despliegue. | En desarrollo |
+| MVP 4 | Entrega, calidad y soporte | Completar reportes, notificaciones, pruebas, documentacion y despliegue. | Cierre técnico local con salvedades (2026-11-27) |
 
 ## MVP 1 - Base tecnica funcional
 
@@ -540,7 +540,10 @@ Completar los elementos de soporte necesarios para entregar, defender, probar y 
 
 ### Estado actual
 
-En desarrollo.
+Cierre técnico local del prototipo con salvedades
+(2026-11-27). La ejecución remota de CI, la validación
+integrada final y la autorización institucional
+permanecen pendientes.
 
 ### Pendientes para cierre completo
 
