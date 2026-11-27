@@ -568,3 +568,98 @@ el resultado sea indeterminado.
 El comando apply permanece deshabilitado.
 No se autoriza despliegue persistente.
 No se modifican migraciones oficiales.
+
+## Resultado experimental S5-E6B
+
+**Fecha:** 2026-11-26.
+
+**Estado:** INTERRUPCIONES TCP VALIDADAS EN LABORATORIO.
+
+Prueba:
+`TestSEC006S5CommitTransportCutEphemeral`
+
+Ejecutor:
+`infra/local/quadlet/verify-sec006-s5-commit-transport-ephemeral.sh`
+
+### Entorno
+
+- PostgreSQL 16.15.
+- Podman rootless.
+- Bases y volumen efimeros.
+- Puerto PostgreSQL restringido a loopback.
+- DDL e historial simulados.
+- Conexion TCP instrumentada mediante Go.
+
+### Escenario A: respuesta perdida
+
+1. Se ejecutan DDL e INSERT de historial
+   en una misma transaccion.
+2. El cliente transmite COMMIT.
+3. El interceptor recibe bytes de respuesta,
+   los descarta y cierra la conexion TCP.
+4. El cliente recibe un error de transporte.
+5. Se verifica la terminacion del backend.
+6. Un observador independiente comprueba
+   DDL e historial confirmados.
+7. La politica clasifica el resultado como applied.
+
+### Escenario B: envio de COMMIT impedido
+
+1. Se ejecutan DDL e INSERT de historial
+   en una misma transaccion.
+2. El interceptor cierra la conexion antes
+   de transmitir el mensaje COMMIT.
+3. El cliente recibe un error de transporte.
+4. Se verifica la terminacion del backend.
+5. Un observador independiente comprueba
+   ausencia de DDL e historial.
+6. La politica permite retry_eligible
+   solo tras acreditar la terminacion.
+
+### Evidencia
+
+`SEC006-S5-E6B-TCP-CUT-LAB-PASS`
+
+`SEC006-S5-EPHEMERAL-ISOLATION-PASS`
+
+Codigo de salida: 0.
+
+### Interpretacion
+
+Un error TCP durante COMMIT no determina
+por si mismo si PostgreSQL confirmo o revirtio.
+
+La recuperacion exige observacion independiente
+y evidencia de terminacion de la transaccion.
+
+No se permite reintentar ciegamente.
+
+### Limitaciones
+
+El interceptor descarta los primeros bytes
+recibidos despues del envio de COMMIT.
+
+No analiza formalmente el mensaje PostgreSQL
+CommandComplete ni ReadyForQuery.
+
+El ensayo no reproduce un corte arbitrario
+durante el procesamiento interno del COMMIT.
+
+La politica de recuperacion sigue siendo
+experimental y no esta integrada en applyNext.
+
+No se acredita todavia fencing productivo
+ni seguridad frente a todos los fallos de red.
+
+### Restricciones vigentes
+
+- apply permanece deshabilitado.
+- No ejecutar migraciones sobre bases persistentes.
+- No modificar migraciones oficiales.
+- No autorizar despliegue productivo.
+
+### Proximo paso
+
+Validar los limites del protocolo TCP instrumentado
+y definir la integracion segura de recuperacion,
+privilegios y fencing transaccional.
