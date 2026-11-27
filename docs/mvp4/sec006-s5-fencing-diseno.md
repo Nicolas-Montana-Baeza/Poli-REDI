@@ -766,3 +766,75 @@ No modificar migraciones SQL oficiales.
 El comando apply permanece deshabilitado.
 No se autoriza despliegue persistente.
 No se habilita fencing productivo.
+
+## Resultado experimental S5-E7C1
+
+**Estado:** ACL EFECTIVAS VALIDADAS PARCIALMENTE.
+
+Ejecutor:
+`infra/local/quadlet/verify-sec006-s5-e7c-effective-acl-ephemeral.sh`
+
+### Entorno
+
+- PostgreSQL 16 efimero.
+- Inicializacion reutilizada del laboratorio REP-002.
+- Migraciones oficiales aplicadas hasta PG16_0029.
+- Consultas de catalogo y pruebas negativas mediante SET ROLE.
+- Ninguna migracion oficial modificada.
+
+### Resultados confirmados
+
+1. poliredi_app no tiene CREATE sobre public.
+2. poliredi_admin_executor es NOLOGIN y no es superusuario.
+3. Su membresia administrativa permite SET ROLE
+   sin herencia automatica ni ADMIN OPTION.
+4. INFRA-007 restringe UPDATE y DELETE en auditorias.
+5. poliredi_app no puede actualizar users.is_admin.
+6. Cinco funciones SEC-006 tienen propietario
+   y SECURITY DEFINER esperados.
+7. Cuatro operaciones no autorizadas devuelven 42501.
+8. poliredi_owner es superusuario en este laboratorio.
+
+### Evidencia
+
+`SEC006-S5-E7C1-PG16-0029-APPLIED`
+
+`SEC006-S5-E7C1-EFFECTIVE-ACL-LAB-PASS`
+
+### Hallazgo E7-004
+
+La tabla public.sec006_schema_migrations NO estaba
+provisionada en este laboratorio.
+
+Por tanto, este experimento no acredita sus ACL,
+propietario, integridad ni procedimiento de bootstrap.
+
+La migracion PG16_0001 configura privilegios
+predeterminados DML para poliredi_app.
+
+Se debe comprobar si el rol que crea el historial
+posee privilegios predeterminados que concederian
+INSERT, UPDATE o DELETE a la aplicacion.
+
+Esto es un riesgo potencial pendiente de reproduccion,
+no una vulnerabilidad confirmada.
+
+### Limitaciones
+
+- SET ROLE no sustituye autenticacion independiente.
+- El superusuario del laboratorio no representa
+  necesariamente los privilegios de produccion.
+- No se ha validado el historial SEC-006.
+- No se ha acreditado fencing productivo.
+- No se ha integrado la recuperacion de COMMIT incierto.
+
+### Proximo experimento S5-E7C2
+
+Identificar el bootstrap autorizado del historial.
+Provisionarlo exclusivamente en PostgreSQL efimero.
+Comprobar propietario, ACL efectivas y privilegios
+predeterminados.
+Ejecutar pruebas negativas de INSERT, UPDATE y DELETE
+sobre el historial.
+
+No modificar migraciones oficiales ni habilitar apply.
