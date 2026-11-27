@@ -838,3 +838,108 @@ Ejecutar pruebas negativas de INSERT, UPDATE y DELETE
 sobre el historial.
 
 No modificar migraciones oficiales ni habilitar apply.
+
+## Resultado experimental S5-E7C2
+
+**Estado:** RIESGO DEFAULT ACL REPRODUCIDO Y
+MITIGACION EXPERIMENTAL VALIDADA.
+
+Ejecutor:
+`infra/local/quadlet/verify-sec006-s5-e7c-history-acl-ephemeral.sh`
+
+### Entorno
+
+- PostgreSQL 16 efimero.
+- Migraciones oficiales hasta PG16_0029.
+- Objetos de prueba y tabla de historial experimental.
+- Ninguna modificacion a migraciones oficiales.
+
+### Hallazgo E7-005
+
+PG16_0001 configura privilegios predeterminados
+de SELECT, INSERT, UPDATE y DELETE para poliredi_app.
+
+En el entorno reproducido, una tabla nueva creada
+por poliredi_owner heredo esos cuatro permisos.
+
+La insercion efectiva bajo poliredi_app tuvo exito.
+
+Por tanto, un historial creado bajo el mismo contexto,
+sin ACL explicitas, podria recibir permisos DML
+incompatibles con su integridad.
+
+### Mitigacion experimental
+
+Se creo public.sec006_schema_migrations y se
+revocaron ALL PRIVILEGES a PUBLIC y poliredi_app
+dentro de una unica transaccion.
+
+PostgreSQL confirmo conjuntamente CREATE y REVOKE.
+
+El historial quedo bajo propiedad de poliredi_owner.
+
+Las consultas de privilegios efectivos confirmaron
+ausencia de permisos para:
+
+- poliredi_app
+- poliredi_admin_executor
+- poliredi_sec006_identity_owner
+- poliredi_sec006_admin_owner
+
+Las pruebas negativas de INSERT, UPDATE y DELETE
+de poliredi_app devolvieron SQLSTATE 42501.
+
+El ejecutor administrativo tampoco pudo insertar.
+
+El historial permanecio vacio tras las pruebas.
+
+### Evidencia
+
+`SEC006-S5-E7C2-DEFAULT-ACL-RISK-REPRODUCED`
+
+`SEC006-S5-E7C2-APP-INSERT-PROBE-PASS`
+
+`SEC006-S5-E7C2-ATOMIC-HISTORY-BOOTSTRAP-LAB-PASS`
+
+`SEC006-S5-E7C2-HISTORY-ACL-PASS`
+
+`SEC006-S5-E7C2-NEGATIVE-DML-PASS`
+
+`SEC006-S5-E7C2-HISTORY-ACL-LAB-PASS`
+
+### Limites
+
+La mitigacion es un bootstrap de laboratorio.
+
+No existe una migracion oficial aprobada
+que provisione este historial.
+
+No se ha demostrado su compatibilidad completa
+con el preflight y el contrato de adopcion.
+
+El principal poliredi_owner es superusuario
+en este laboratorio.
+
+El propietario o un principal privilegiado
+puede seguir modificando el historial.
+
+Los privilegios predeterminados permanecen
+configurados para otras tablas nuevas.
+
+No se ha acreditado fencing productivo.
+
+### Proximo objetivo S5-E7C3
+
+Definir y validar en PostgreSQL efimero
+un contrato integral de bootstrap del historial.
+
+Debe incluir:
+- Identidad creadora y propietario esperado.
+- Esquema y estructura exactos.
+- ACL finales y privilegios predeterminados.
+- Verificacion por el observador SEC-006.
+- Compatibilidad con el historial de migraciones.
+- Politica de credenciales de despliegue.
+- Recuperacion ante COMMIT incierto.
+
+No modificar migraciones oficiales ni habilitar apply.
