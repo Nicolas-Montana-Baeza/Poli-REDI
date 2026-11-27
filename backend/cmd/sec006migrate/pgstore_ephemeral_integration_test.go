@@ -165,11 +165,13 @@ func TestSEC006MigratorAdapterEphemeral(t *testing.T) {
 	// auxiliar y exclusivamente para esta prueba.
 	_, err = conn.Exec(ctx, `
 		CREATE TABLE public.sec006_schema_migrations (
-			version integer PRIMARY KEY,
-			filename text NOT NULL,
-			sha256 char(64) NOT NULL,
-			applied_at timestamptz NOT NULL DEFAULT now()
-		)
+            version integer PRIMARY KEY
+                CHECK (version BETWEEN 16 AND 25),
+            filename text NOT NULL UNIQUE,
+            sha256 char(64) NOT NULL
+                CHECK (sha256 ~ '^[0-9a-f]{64}$'),
+            applied_at timestamptz NOT NULL DEFAULT now()
+        )
 	`)
 	if err != nil {
 		t.Fatal(err)

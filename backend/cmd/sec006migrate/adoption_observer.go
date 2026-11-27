@@ -184,6 +184,12 @@ func observeAdoptionFactsTx(
 		return facts, err
 	}
 
+	if err := verifySEC006HistoryACLTx(
+		ctx, tx, relationOID,
+	); err != nil {
+		return facts, err
+	}
+
 	expectedColumns := map[string]string{
 		"version":    "integer",
 		"filename":   "text",

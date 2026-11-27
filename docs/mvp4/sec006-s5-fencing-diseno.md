@@ -943,3 +943,69 @@ Debe incluir:
 - Recuperacion ante COMMIT incierto.
 
 No modificar migraciones oficiales ni habilitar apply.
+
+## Resultado experimental S5-E7C3
+
+**Estado:** OBSERVADOR ACL Y REGRESIONES APROBADOS
+EN POSTGRESQL 16 EFIMERO.
+
+### Hallazgo E7-006
+
+El observador verificaba la estructura y el
+propietario del historial, pero no comprobaba
+explicitamente sus concesiones SQL.
+
+Se incorporo verifySEC006HistoryACLTx para
+rechazar GRANT a terceros, incluido PUBLIC,
+tanto en la tabla como en sus columnas.
+
+El error inicial SQLSTATE 22023 relacionado
+con arreglos ACL vacios fue corregido.
+
+### Pruebas de seguridad
+
+- Historial valido sin concesiones externas: PASS.
+- GRANT INSERT externo: rechazado.
+- GRANT UPDATE de columna: rechazado.
+- GRANT SELECT a PUBLIC: rechazado.
+- Revocacion restaura la observacion: PASS.
+
+### Regresiones historicas
+
+- Adopcion: PASS, cinco subpruebas.
+- Snapshot: PASS.
+- Adaptador: PASS, seis subpruebas.
+- Pruebas unitarias: PASS.
+- Compilacion de integracion: PASS.
+- Aislamiento PostgreSQL 16 efimero: PASS.
+
+El fixture historico del adaptador se actualizo
+a las cuatro restricciones estructurales vigentes.
+
+El ejecutor prepara poliredi_app NOLOGIN
+exclusivamente dentro del cluster descartable.
+
+### Evidencias
+
+`SEC006-S5-E7C3-OBSERVER-ACL-LAB-PASS`
+
+`SEC006-S5-E7C3-HISTORICAL-REGRESSIONS-PASS`
+
+`SEC006-S5-EPHEMERAL-ISOLATION-PASS`
+
+Codigo de salida: 0.
+
+### Limitaciones
+
+La validacion ACL no sustituye el aislamiento
+de credenciales privilegiadas.
+
+El propietario puede operar fuera del protocolo
+cooperativo.
+
+No se ha autorizado bootstrap ni fencing global
+para entornos persistentes.
+
+No se ha acreditado esta regresion en PostgreSQL 17.
+
+El comando apply permanece deshabilitado.
