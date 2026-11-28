@@ -6,4 +6,4 @@ CU-012;CU;Consultar el cronograma público;backend/internal/routes/routes.go;bac
 RNF-013;RNF;Proyección pública minimizada y de solo lectura;backend/internal/models/public_schedule.go;backend/internal/services/display001_schedule_test.go;Candidato;RNF-008
 RNF-008;RNF;Minimización de datos personales;backend/internal/services/display001_schedule.go;backend/internal/services/display001_schedule_test.go;Candidato;RNF-013
 RNF-010;RNF;Zona horaria institucional;backend/internal/businessclock/clock.go;backend/internal/businessclock/clock_test.go;Heredado;America/Santiago
-RNF-005;RNF;Pruebas y regresiones;backend/internal/routes/display001_routes_test.go;frontend/src/views/PublicScheduleView.test.js;Pendiente;CI remoto bloqueado por facturación
+RNF-005;RNF;Pruebas y regresiones;infra/local/quadlet/verify-display001-pg16-ephemeral.sh;frontend/src/views/PublicScheduleView.test.js;Validado local;CI remoto pendiente

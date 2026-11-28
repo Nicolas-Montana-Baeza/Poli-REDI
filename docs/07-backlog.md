@@ -5088,12 +5088,12 @@ La instalación operativa existente no fue modificada.
 
 **Clasificación:** ampliación posterior al cierre técnico local MVP4 `d86b361`.
 **Prioridad:** P1 para pantalla física, sujeto a aprobación institucional.
-**Estado:** implementación candidata, pruebas y autorización pendientes.
+**Estado:** implementación versionada y pruebas locales Go/Vue/PG16 HTTP de privacidad y solo lectura PASS (2026-11-28); revisión visual, caducidad PENDING y autorización institucional pendientes.
 
 **Objetivo:** pantalla de solo lectura para exhibir cronograma diario sin
 identificación de personas, datos privados ni operaciones de reserva.
 
 **Requisitos:** RF-027, RNF-001, RNF-005, RNF-008, RNF-010, RNF-013.
 **Historia:** HU-020. **Caso de uso:** CU-012.
-**Evidencia:** `docs/mvp4/display001-pantalla-informativa.md`.
+**Evidencia:** `docs/mvp4/display001-pantalla-informativa.md`, `docs/mvp4/display001-review.md` y `infra/local/quadlet/verify-display001-pg16-ephemeral.sh`.
 **Límite:** endpoint deshabilitado por defecto y sin autorización productiva.
