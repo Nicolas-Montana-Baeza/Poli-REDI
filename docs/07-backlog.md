@@ -4052,7 +4052,7 @@ Reforzar accesibilidad ligera en flujos criticos.
 
 Prioridad: P2
 Labels: `frontend`, `ux`, `reservas`, `disponibilidad`, `codex-ready`, `mvp2`
-Estado sugerido: Ready for Codex
+Estado vigente (2026-11-29): IMPLEMENTADO Y VALIDADO LOCALMENTE
 
 ### Contexto
 
@@ -4088,6 +4088,18 @@ Dar feedback inmediato o casi inmediato cuando la seleccion actual cruza con una
 - `frontend/src/components/forms/ReservationForm.vue`
 - `frontend/src/components/forms/DateTimePicker.vue`
 - `frontend/src/utils/reservationTime.js`
+
+
+### Cierre técnico local — 2026-11-29
+
+- Comprobación preventiva conectada al formulario.
+- Cambios de duración, hora e instalación cubiertos.
+- `OPEN_USE` conserva la concurrencia permitida.
+- Advertencia accesible y confirmación deshabilitada
+  cuando existe conflicto conocido.
+- Regresión frontend y build: PASS.
+- Evidencia: `docs/mvp4/ux003-feedback-preventivo.md`.
+- Pendiente: validación E2E y despliegue autorizado.
 
 ## SEC-001 - Revisar exposicion de secretos
 

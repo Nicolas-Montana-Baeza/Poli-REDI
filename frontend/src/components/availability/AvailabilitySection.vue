@@ -429,6 +429,22 @@ const availabilityIsCurrent = computed(() => {
   return reservationsStore.availabilityRangeKey === selectedDate.value
 })
 
+const previewAvailabilityConflict = (selection) => {
+  if (
+    !authStore.user ||
+    !policy.value ||
+    reservationsStore.availabilityLoading ||
+    reservationsStore.availabilityLoadingError ||
+    !availabilityIsCurrent.value ||
+    selectedDate.value !== selection.date ||
+    !eligibleResources.value.some(
+      item => Number(item.id) === Number(selection.resourceId)
+    )
+  ) return null
+
+  return hasAvailabilityConflict(selection)
+}
+
 const reservationBlockingError = computed(() => {
   if (
     !authStore.user
@@ -1091,6 +1107,7 @@ const goToday = () => {
       :resources="eligibleResources"
       :activities="activitiesStore.activities"
       :policy="policy"
+      :preventive-conflict-check="previewAvailabilityConflict"
       :error-message="reservationsStore.actionError"
       :submitting="isCreatingReservation"
       :created-reservation="createdReservationResult"

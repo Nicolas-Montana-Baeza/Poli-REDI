@@ -49,6 +49,11 @@ const props = defineProps({
     })
   },
 
+  preventiveConflictCheck: {
+    type: Function,
+    default: null
+  },
+
   errorMessage: {
     type: String,
     default: ''
@@ -435,9 +440,36 @@ const copyJoinCode = async () => {
   }
 }
 
+const preventiveConflict = computed(() => {
+  if (!props.visible || isDetailMode.value ||
+      props.createdReservation || !props.preventiveConflictCheck) {
+    return null
+  }
+
+  const { resource, date, hour, durationMinutes } = form.value
+
+  if (!resource?.id || !date || !hour ||
+      !Number.isFinite(Number(durationMinutes)) ||
+      Number(durationMinutes) <= 0 ||
+      getReservationScheduleError({
+        hour, durationMinutes, policy: props.policy
+      })) return null
+
+  const start = parseReservationDateTime(`${date}T${hour}:00`)
+  if (!start || Number.isNaN(start.getTime())) return null
+
+  return props.preventiveConflictCheck({
+    resourceId: resource.id,
+    date, hour, durationMinutes: Number(durationMinutes)
+  })
+})
+
+const knownConflict = computed(() => preventiveConflict.value === true)
+
 const canSubmit = computed(() => {
   return (
     !props.submitting &&
+    !knownConflict.value &&
     props.resources.length > 0
   )
 })
@@ -619,7 +651,7 @@ const validateForm = () => {
 
 /* SUBMIT */
 const handleSubmit = () => {
-  if (props.submitting || !validateForm()) {
+  if (props.submitting || knownConflict.value || !validateForm()) {
     return
   }
 
@@ -1178,6 +1210,16 @@ const handleClose = () => {
           </select>
 
         </div>
+
+        <p
+          v-if="knownConflict"
+          class="form-error"
+          role="alert"
+          data-test="preventive-conflict"
+        >
+          El horario seleccionado se cruza con una ocupación
+          existente. Ajusta la hora, duración o instalación.
+        </p>
 
         <!-- FORM ERROR -->
         <div
