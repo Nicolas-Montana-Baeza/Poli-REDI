@@ -2258,6 +2258,31 @@ de aceptación. Cierre técnico del ticket.
 RF-022 conserva su decisión funcional pendiente
 fuera de este cierre.
 
+### Resolución normativa RF-022 — 29-11-2026
+
+<!-- RES008-RF022-OPTION-A-20261129 -->
+
+**Decisión funcional: opción A ratificada.**
+
+- `PENDING` bajo mínimo: conserva `PENDING_MINIMUM`.
+- Mínimo alcanzado: `CONFIRMED + HEALTHY`.
+- Retirada posterior bajo mínimo: `CONFIRMED + AT_RISK`.
+- Recuperación del mínimo: `CONFIRMED + HEALTHY`.
+- Al deadline, `CONFIRMED + AT_RISK` permanece confirmada.
+- Solo `PENDING` bajo mínimo se cancela por `MINIMUM_NOT_MET`
+  después del deadline.
+- El instante exacto del deadline es inclusivo.
+
+Se conserva el cierre técnico de RES-008 con 19/19
+criterios aceptados el 25-11-2026.
+
+La discrepancia normativa RF-022 queda resuelta.
+Las comprobaciones manuales, la CI remota y la
+aceptación institucional son independientes.
+
+Evidencia: `docs/mvp4/res008-rf022-decision.md`.
+
+
 ## RES-009 - Definir zona horaria de negocio para reservas
 
 Prioridad: P0
@@ -3828,7 +3853,7 @@ Prioridad: P0
 Labels: `backend`, `testing`, `reservas`, `security`, `codex-ready`, `mvp1`
 Estado registrado previamente (historico): Partially Done
 
-**Estado vigente (2026-10-27):** Cobertura ampliada; cierre transversal pendiente.
+**Estado vigente (2026-11-29):** Criterios funcionales cubiertos y validados localmente en PostgreSQL 16 efimero; CI remoto y cierre transversal pendientes.
 
 **Evidencia vigente:** Existen pruebas Go de reglas, concurrencia, permisos e integracion PostgreSQL.
 
@@ -3848,29 +3873,45 @@ Crear pruebas deterministas de la capa servicio para cerrar las reglas criticas 
 
 ### Casos minimos
 
-- [ ] Crear reserva valida.
-- [ ] Rechazar recurso inexistente.
-- [ ] Rechazar usuario inexistente.
-- [ ] Rechazar usuario normal sin RUT.
-- [ ] Rechazar recurso inactivo.
-- [ ] Rechazar recurso informativo.
-- [ ] Rechazar recurso solo admin para usuario normal.
-- [ ] Rechazar conflicto horario.
+- [x] Crear reserva valida.
+- [x] Rechazar recurso inexistente.
+- [x] Rechazar usuario inexistente.
+- [x] Rechazar usuario normal sin RUT.
+- [x] Rechazar recurso inactivo.
+- [x] Rechazar recurso informativo.
+- [x] Rechazar recurso solo admin para usuario normal.
+- [x] Rechazar conflicto horario.
 - [x] Rechazar `status` controlado por cliente o ignorarlo de forma segura segun contrato.
 - [x] Crear siempre con estado inicial del servidor.
 - [x] Rechazar duracion y horario operativo invalidos.
 - [x] Clasificar y cancelar correctamente usando `APP_TIMEZONE` y reloj inyectable.
-- [ ] Rechazar usuario bloqueado.
-- [ ] Rechazar cruce con bloqueo.
-- [ ] Rechazar cruce con actividad programada.
-- [ ] Cancelar reserva propia.
-- [ ] Cancelar reserva como admin.
-- [ ] Rechazar cancelacion sin permisos.
-- [ ] Rechazar cancelacion de reserva inexistente.
-- [ ] Rechazar cancelacion duplicada.
-- [ ] Rechazar cancelacion de estado no activo.
-- [ ] Usuario normal no accede a endpoints admin.
-- [ ] `go test ./...` ejecuta pruebas reales y reporta paquetes con casos de test.
+- [x] Rechazar usuario bloqueado.
+- [x] Rechazar cruce con bloqueo.
+- [x] Rechazar cruce con actividad programada.
+- [x] Cancelar reserva propia.
+- [x] Cancelar reserva como admin.
+- [x] Rechazar cancelacion sin permisos.
+- [x] Rechazar cancelacion de reserva inexistente.
+- [x] Rechazar cancelacion duplicada.
+- [x] Rechazar cancelacion de estado no activo.
+- [x] Usuario normal no accede a endpoints admin.
+- [x] `go test ./...` ejecuta pruebas reales y reporta paquetes con casos de test.
+
+### Evidencia local QA-001 — 2026-11-29
+
+- Validaciones de entrada y reloj inyectable: PASS.
+- Frecuencia semanal y concurrencia PG16: PASS.
+- Cancelacion autorizada, siete escenarios PG16: PASS.
+- Creacion y conflictos, cuatro escenarios PG16: PASS.
+- Elegibilidad de usuarios y recursos PG16: PASS.
+- Bloqueo administrativo: PASS.
+- Disponibilidad institucional: PASS.
+- Autorizacion HTTP administrativa: PASS.
+- `go test ./...` y `go vet ./...`: PASS.
+- Registro: `docs/mvp4/qa001-regresion-backend.md`.
+- Sin despliegue ni validacion de produccion institucional.
+- CI GitHub Actions pendiente de resolver problema de billing.
+
 
 ## QA-002 - Agregar pruebas frontend basicas
 
@@ -3878,7 +3919,7 @@ Prioridad: P1
 Labels: `frontend`, `testing`, `ux`, `accessibility`, `codex-ready`, `mvp1`
 Estado registrado previamente (historico): Partially Done
 
-**Estado vigente (2026-10-27):** Cobertura ampliada; cierre transversal pendiente.
+**Estado vigente (2026-11-29):** Criterios funcionales automatizados y validados localmente; CI y pruebas E2E institucionales pendientes.
 
 **Evidencia vigente:** Cierre MVP3 registra 43 pruebas de utilidades y 73 pruebas Vue.
 
@@ -3913,19 +3954,34 @@ Agregar pruebas o checklist automatizado para pantallas criticas.
 
 ### Casos minimos
 
-- [ ] Render de disponibilidad.
-- [ ] Estados de carga/error.
-- [ ] Formulario de reserva valida campos.
-- [ ] Router no entra en bucle.
-- [ ] Ruta desconocida muestra Not Found.
-- [ ] Usuario normal no entra a rutas administrativas.
-- [ ] Cargas concurrentes del usuario comparten una sola solicitud.
-- [ ] Usuario sin RUT no puede abrir creacion de reserva.
-- [ ] Recurso no reservable no abre el formulario.
-- [ ] Conflicto de horario mantiene error visible en el modal.
-- [ ] Cancelacion exige confirmacion antes de llamar a la API.
-- [ ] Helpers temporales cubren futura, en curso, finalizada y zona horaria definida.
+- [x] Render de disponibilidad.
+- [x] Estados de carga/error.
+- [x] Formulario de reserva valida campos.
+- [x] Router no entra en bucle.
+- [x] Ruta desconocida muestra Not Found.
+- [x] Usuario normal no entra a rutas administrativas.
+- [x] Cargas concurrentes del usuario comparten una sola solicitud.
+- [x] Usuario sin RUT no puede abrir creacion de reserva.
+- [x] Recurso no reservable no abre el formulario.
+- [x] Conflicto de horario mantiene error visible en el modal.
+- [x] Cancelacion exige confirmacion antes de llamar a la API.
+- [x] Helpers temporales cubren futura, en curso, finalizada y zona horaria definida.
 - [x] `npm test` y `npm run build` pasan para la base actual; falta ampliar los casos anteriores.
+
+### Evidencia local QA-002 — 2026-11-29
+
+- Utilidades Node: PASS.
+- Componentes Vue y vistas: PASS.
+- Router, autenticacion y stores incorporados a la suite oficial: PASS.
+- Formulario: validaciones, error del backend y cancelacion: PASS.
+- Disponibilidad: render, carga, error y restricciones: PASS.
+- Solicitudes concurrentes: respuesta obsoleta descartada: PASS.
+- Build Vite: PASS.
+- Registro: `docs/mvp4/qa002-regresion-frontend.md`.
+- Pendiente: E2E con navegador real y CI remota.
+- Dependencias: cinco avisos moderados de npm audit,
+  sin aplicar actualizaciones forzadas.
+
 
 ## UX-001 - Profesionalizar experiencia de disponibilidad y reserva
 

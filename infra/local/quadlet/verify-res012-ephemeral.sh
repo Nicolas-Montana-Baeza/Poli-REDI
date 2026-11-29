@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 case "${1:-}" in
-    frequency|concurrency|historical|http|boundary) ;;
+    frequency|concurrency|historical|http|boundary|qa001-cancel|qa001-create|qa001-rules) ;;
     *)
         echo "Uso: $0 {frequency|concurrency|historical|http|boundary}" >&2
         exit 2
@@ -392,6 +392,19 @@ for value in "${resource_id}" "${user_a}" "${user_b}" "${race_user}"; do
     fi
 done
 
+if [[ "${case_name}" == "qa001-rules" ]]; then
+    podman exec "${container_name}"         psql --username=poliredi_owner              --dbname=poliredi              --no-psqlrc --set=ON_ERROR_STOP=1              --command="
+                INSERT INTO users (
+                    email, full_name, rut, is_admin, is_blocked
+                )
+                VALUES (
+                    'qa001.sinrut@example.invalid',
+                    'QA001 Sin RUT',
+                    NULL, false, false
+                );
+             "
+fi
+
 case "${case_name}" in
     frequency)
         package="./internal/services"
@@ -408,6 +421,18 @@ case "${case_name}" in
     historical)
         package="./internal/services"
         test_name="TestRES012HistoricalFrequencyPostgresIntegration"
+        ;;
+    qa001-cancel)
+        package="./internal/services"
+        test_name="TestQA001CancelAuthorizationPostgresIntegration"
+        ;;
+    qa001-create)
+        package="./internal/services"
+        test_name="TestQA001CreateGuardsPostgresIntegration"
+        ;;
+    qa001-rules)
+        package="./internal/services"
+        test_name="TestQA001EligibilityPostgresIntegration"
         ;;
     http)
         package="./internal/handlers"
@@ -435,5 +460,13 @@ echo "=== Ejecutando ${test_name} ==="
             -run "^${test_name}$" \
             -count=1 -timeout=120s -v
 )
+
+if [[ "${case_name}" == "qa001-rules" ]]; then
+    echo "=== QA-001: disponibilidad institucional ==="
+    (
+        cd "${repository_root}/backend"
+        POLIREDI_3C_ISOLATED=1         POLIREDI_INTEGRATION=1         DATABASE_URL="${database_url}"         APP_TIMEZONE=America/Santiago         MVP_SCOPE=mvp3             go test ./internal/services                 -run '^TestInstitutionalAvailabilityIntegration$'                 -count=1 -timeout=120s -v
+    )
+fi
 
 echo "RES012-PG16-${case_name}-PASS"

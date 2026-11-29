@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test src/utils/businessTime.test.js src/utils/reservationRules.test.js src/utils/availabilityRules.test.js src/utils/reservationFocus.test.js src/utils/reservationTime.test.js src/config/appScope.test.js src/utils/policyAdministration.test.js src/utils/reportMetrics.test.js",
-    "test:components": "vitest run src/components src/views --environment happy-dom"
+    "test:components": "vitest run src/components src/views src/router src/stores src/auth --environment happy-dom"
   },
   "dependencies": {
     "@azure/msal-browser": "^5.11.0",

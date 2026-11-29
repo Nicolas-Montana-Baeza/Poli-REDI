@@ -111,7 +111,7 @@ func TestConfirmedReservationDoesNotReturnToPending(t *testing.T) {
 		)
 	}
 
-	// Regla B.
+	// RF-022: opción A; una reserva confirmada no vuelve a PENDING.
 	if reservationStatus != "CONFIRMED" {
 		t.Fatalf(
 			"expected reservation to remain CONFIRMED, got %s",
@@ -254,5 +254,31 @@ func TestInvalidGroupConfiguration(t *testing.T) {
 			"expected ErrInvalidGroupConfig, got %v",
 			err,
 		)
+	}
+}
+
+func TestRF022ConfirmedAtRiskRecoversHealthy(t *testing.T) {
+	if got := participantGroupCondition("CONFIRMED", 9, 10); got != GroupConditionAtRisk {
+		t.Fatalf("esperado AT_RISK, obtenido %s", got)
+	}
+
+	mutate, participantStatus, reservationStatus, err :=
+		participantTransition(
+			false, "", false,
+			9, 22, 10, "CONFIRMED", true,
+		)
+
+	if err != nil || !mutate {
+		t.Fatalf("recuperación rechazada: mutate=%v err=%v", mutate, err)
+	}
+
+	if participantStatus != "CONFIRMED" ||
+		reservationStatus != "CONFIRMED" {
+		t.Fatalf("estados inesperados: %s / %s",
+			participantStatus, reservationStatus)
+	}
+
+	if got := participantGroupCondition(reservationStatus, 10, 10); got != GroupConditionHealthy {
+		t.Fatalf("esperado HEALTHY, obtenido %s", got)
 	}
 }
