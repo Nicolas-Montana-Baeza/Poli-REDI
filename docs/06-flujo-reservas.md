@@ -42,12 +42,12 @@ La ventana y la frecuencia versionadas permanecen sujetas a la validacion de inf
 5. Si el recurso es `OPEN_USE`, no exige confirmacion grupal.
 6. Para Cancha 1, Cancha 2 y Sala Multiuso registra la solicitud como `PENDING` y bloquea el horario.
 7. El solicitante cuenta entre los participantes. El minimo se obtiene de la regla versionada del recurso y queda congelado en la reserva.
-8. Altas y retiros se aceptan antes del deadline configurable, inicialmente una hora antes del inicio; al alcanzar el instante exacto la ventana queda cerrada.
+8. Altas y retiros se aceptan hasta el instante exacto del deadline configurable, inicialmente una hora antes del inicio (inclusive); después se rechazan.
 9. Mientras nunca haya alcanzado el minimo snapshot, la solicitud permanece `PENDING` con condicion `PENDING_MINIMUM`.
 10. Al alcanzar el minimo, el sistema vuelve a validar las demas reglas y cambia la reserva a `CONFIRMED` con condicion `HEALTHY`.
 11. Una vez confirmada, una retirada que reduzca el grupo bajo el minimo no revierte el ciclo de vida: la reserva conserva `CONFIRMED` y su condicion grupal cambia a `AT_RISK`.
 12. Si el grupo recupera el minimo antes del plazo, conserva `CONFIRMED` y vuelve a condicion `HEALTHY`.
-13. Si al alcanzar el deadline una solicitud sigue `PENDING` bajo el minimo, el housekeeping la cambia a `CANCELLED` con motivo `MINIMUM_NOT_MET`. Una reserva ya confirmada no se cancela por esta regla.
+13. Si después del deadline una solicitud sigue `PENDING` bajo el minimo, el housekeeping la cambia a `CANCELLED` con motivo `MINIMUM_NOT_MET`. Una reserva ya confirmada no se cancela por esta regla.
 
 Solo un usuario con rol administrador puede modificar los recursos sujetos a confirmacion, el periodo semanal o el plazo previo. Como propuesta no bloqueante, los cambios se aplican a solicitudes creadas despues de la modificacion.
 

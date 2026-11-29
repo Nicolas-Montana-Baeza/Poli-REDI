@@ -2258,6 +2258,31 @@ de aceptación. Cierre técnico del ticket.
 RF-022 conserva su decisión funcional pendiente
 fuera de este cierre.
 
+### Resolución normativa RF-022 — 29-11-2026
+
+<!-- RES008-RF022-OPTION-A-20261129 -->
+
+**Decisión funcional: opción A ratificada.**
+
+- `PENDING` bajo mínimo: conserva `PENDING_MINIMUM`.
+- Mínimo alcanzado: `CONFIRMED + HEALTHY`.
+- Retirada posterior bajo mínimo: `CONFIRMED + AT_RISK`.
+- Recuperación del mínimo: `CONFIRMED + HEALTHY`.
+- Al deadline, `CONFIRMED + AT_RISK` permanece confirmada.
+- Solo `PENDING` bajo mínimo se cancela por `MINIMUM_NOT_MET`
+  después del deadline.
+- El instante exacto del deadline es inclusivo.
+
+Se conserva el cierre técnico de RES-008 con 19/19
+criterios aceptados el 25-11-2026.
+
+La discrepancia normativa RF-022 queda resuelta.
+Las comprobaciones manuales, la CI remota y la
+aceptación institucional son independientes.
+
+Evidencia: `docs/mvp4/res008-rf022-decision.md`.
+
+
 ## RES-009 - Definir zona horaria de negocio para reservas
 
 Prioridad: P0

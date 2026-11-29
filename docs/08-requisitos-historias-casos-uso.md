@@ -390,7 +390,7 @@ Para recursos sujetos a confirmacion grupal:
 - si recupera el minimo, vuelve a `HEALTHY`;
 - si al alcanzar el plazo limite la solicitud permanece `PENDING` bajo el minimo, se cancela automaticamente con `MINIMUM_NOT_MET`, libera el horario y deja de consumir la oportunidad semanal;
 - si la reserva ya alcanzo `CONFIRMED` y esta en `AT_RISK` al plazo limite, conserva `CONFIRMED` y no se cancela automaticamente por `MINIMUM_NOT_MET`;
-- la ventana de alta y retiro de participantes cierra en el instante exacto del deadline (no inclusive);
+- la ventana de alta y retiro de participantes incluye el instante exacto del deadline; después de ese instante se rechazan las modificaciones;
 - los recursos `OPEN_USE` no requieren confirmacion grupal.
 
 Estado documentado previamente (histórico): APROBADO e IMPLEMENTADO PARCIAL.
@@ -409,9 +409,9 @@ Referencias históricas de backlog: `RES-008`, `RES-010`, `NOTIF-001`.
 
 **Seguimiento:** Verificar evidencia manual de liberación de horario y resultados del ambiente objetivo.
 
-**Brecha funcional y normativa identificada:** La definición de RF-022 contempla cancelar una reserva bajo el mínimo al alcanzar el deadline. Sin embargo, `ExpirePendingGroupReservations` solo cancela solicitudes `PENDING`. Una reserva previamente confirmada que pasa a `CONFIRMED + AT_RISK` no se cancela por este proceso. El comportamiento coincide con `docs/06-flujo-reservas.md`, pero requiere reconciliación con RF-022.
+**Conciliación normativa (2026-11-29):** Se ratifica la opción A. Una reserva previamente confirmada que pasa a `CONFIRMED + AT_RISK` conserva ese estado al alcanzar y superar el deadline. `ExpirePendingGroupReservations` solo cancela solicitudes que permanecen `PENDING` bajo el mínimo. La diferencia histórica queda resuelta sin modificar la lógica.
 
-**Decisión pendiente:** Formalizar si `CONFIRMED + AT_RISK` debe conservarse o cancelarse al deadline. No declarar cumplimiento completo hasta resolver esta diferencia.
+**Decisión ratificada (2026-11-29):** `CONFIRMED + AT_RISK` se conserva al deadline; no se cancela automáticamente mediante `MINIMUM_NOT_MET`. La aceptación institucional y las pruebas manuales siguen siendo controles independientes.
 
 ### RF-023 - Resolucion de conflictos institucionales
 

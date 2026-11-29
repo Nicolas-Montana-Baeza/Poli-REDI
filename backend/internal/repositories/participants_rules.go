@@ -127,7 +127,7 @@ func participantTransition(
 		}
 
 	case "CONFIRMED":
-		// OPCIÓN B:
+		// RF-022: opción A ratificada:
 		//
 		// una reserva ya confirmada mantiene CONFIRMED aunque luego
 		// quede temporalmente bajo el mínimo.

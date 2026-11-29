@@ -222,6 +222,24 @@ Una reserva que ya alcanzo el minimo fue efectivamente confirmada. Perder integr
 
 Esta separacion tambien genera eventos de dominio utilizables por notificaciones.
 
+#### Ratificación RF-022 — 2026-11-29
+
+Se confirma expresamente la opción A:
+
+- Una reserva confirmada nunca regresa a `PENDING` por
+  una retirada posterior.
+- Bajo el mínimo, conserva `CONFIRMED + AT_RISK`.
+- Al recuperar el mínimo, vuelve a `CONFIRMED + HEALTHY`.
+- Si llega al deadline en `CONFIRMED + AT_RISK`, no se
+  cancela automáticamente por `MINIMUM_NOT_MET`.
+- Solo las solicitudes todavía `PENDING` bajo el mínimo
+  vencen por esta regla, después del deadline.
+- El instante exacto del deadline es inclusivo para
+  confirmar o retirar participantes.
+
+La decisión mantiene el diseño MVP2 y no requiere
+cambios ejecutables en el backend.
+
 ### EV-005 - Prioridad institucional operacionalizada
 
 #### Antes
