@@ -16,6 +16,10 @@ import {
 import { hasReservationConflict } from '@/utils/availabilityRules'
 
 const props = defineProps({
+  publicMode: {
+    type: Boolean,
+    default: false
+  },
   resource: {
     type: Object,
     required: true
@@ -353,7 +357,7 @@ const handleReservationSelected = (reservation) => {
 
 /* CLICK TO SELECT TIME */
 const handleTimelineClick = (event) => {
-  if (props.resource.bookingEnabled === false) {
+  if (props.publicMode || props.resource.bookingEnabled === false) {
     return
   }
 
@@ -401,6 +405,7 @@ const keyboardHour = ref(
 const keyboardError = ref('')
 
 const handleKeyboardSelect = () => {
+  if (props.publicMode) return
   keyboardError.value = ''
 
   if (props.resource.bookingEnabled === false) {
@@ -504,6 +509,11 @@ const modeLabel = (mode) => {
       </div>
 
       <span
+        v-if="publicMode"
+        class="resource-status partially-busy"
+      >Programación pública</span>
+      <span
+        v-else
         class="resource-status"
         :class="occupancyStatus"
       >
@@ -514,7 +524,7 @@ const modeLabel = (mode) => {
 
     <!-- MODE -->
     <div
-      v-if="resource.reservationMode"
+      v-if="!publicMode && resource.reservationMode"
       class="mode"
     >
       Modo:
@@ -525,7 +535,7 @@ const modeLabel = (mode) => {
 
     <!-- TIMELINE -->
     <p
-      v-if="resource.bookingEnabled === false"
+      v-if="!publicMode && resource.bookingEnabled === false"
       class="booking-reason"
       role="status"
     >
@@ -533,7 +543,7 @@ const modeLabel = (mode) => {
     </p>
 
     <details
-      v-if="resource.bookingEnabled !== false"
+      v-if="!publicMode && resource.bookingEnabled !== false"
       class="keyboard-booking"
     >
       <summary>Elegir horario con teclado</summary>
@@ -576,9 +586,12 @@ const modeLabel = (mode) => {
     <div
       class="timeline"
       role="group"
-      :class="{ 'booking-disabled': resource.bookingEnabled === false }"
-      :aria-disabled="resource.bookingEnabled === false"
-      :aria-label="resource.bookingEnabled === false
+      :class="{
+        'booking-disabled': !publicMode && resource.bookingEnabled === false,
+        'public-readonly': publicMode
+      }"
+      :aria-disabled="!publicMode && resource.bookingEnabled === false"
+      :aria-label="!publicMode && resource.bookingEnabled === false
         ? `${resource.name}: ${resource.bookingReason || 'No disponible'}`
         : `Horarios de ${resource.name}`"
       :style="{ height: timelineHeight }"
@@ -586,7 +599,7 @@ const modeLabel = (mode) => {
     >
 
       <div
-        v-if="pastOverlayHeight > timelineTopPadding"
+        v-if="!publicMode && pastOverlayHeight > timelineTopPadding"
         class="past-overlay"
         :style="{ height: `${pastOverlayHeight}px` }"
       />
@@ -618,9 +631,11 @@ const modeLabel = (mode) => {
         v-for="reservation in resourceReservations"
         :key="reservation.availabilityKey || reservation.id"
         :reservation="reservation"
+        :public-mode="publicMode"
         :start-hour="startHour"
         :pixels-per-minute="pixelsPerMinute"
         :top-offset="timelineTopPadding"
+        :end-hour="endHour"
         :ref="component => setReservationBlockRef(reservation.id, component)"
         @select="handleReservationSelected"
       />
@@ -881,6 +896,10 @@ const modeLabel = (mode) => {
     min-width: 85vw;
   }
 }
+.timeline.public-readonly {
+  cursor: default;
+}
+
 .timeline.booking-disabled {
   cursor: not-allowed;
   background-color: #f8fafc;

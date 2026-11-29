@@ -8,6 +8,10 @@ import { focusReservationBlock } from '@/utils/reservationFocus'
 import { getAvailabilityCategory } from '@/utils/reservationUx'
 
 const props = defineProps({
+  publicMode: {
+    type: Boolean,
+    default: false
+  },
   reservation: {
     type: Object,
     required: true
@@ -16,6 +20,11 @@ const props = defineProps({
   startHour: {
     type: Number,
     default: 8
+  },
+
+  endHour: {
+    type: Number,
+    default: 22
   },
 
   pixelsPerMinute: {
@@ -59,7 +68,27 @@ const duration = computed(() => {
   return props.reservation.durationMinutes || 60
 })
 
+const visibleBounds = computed(() => {
+  const start = getReservationStartMinutes(props.reservation.startTime)
+  if (start === null) return null
+
+  return {
+    start: Math.max(start, props.startHour * 60),
+    end: Math.min(start + duration.value, props.endHour * 60)
+  }
+})
+
 const blockStyle = computed(() => {
+  if (props.publicMode && visibleBounds.value) {
+    const bounds = visibleBounds.value
+    return {
+      top: `${props.topOffset +
+        (bounds.start - props.startHour * 60) * props.pixelsPerMinute}px`,
+      height: `${Math.max(0, bounds.end - bounds.start) *
+        props.pixelsPerMinute}px`
+    }
+  }
+
   return {
     top: `${props.topOffset + startMinutes.value * props.pixelsPerMinute}px`,
     height: `${duration.value * props.pixelsPerMinute}px`
@@ -67,7 +96,9 @@ const blockStyle = computed(() => {
 })
 
 const reservationTitle = computed(() => {
-  return props.reservation.title || 'Reserva'
+  return props.publicMode
+    ? props.reservation.label || 'Ocupación'
+    : props.reservation.title || 'Reserva'
 })
 
 const reservationTime = computed(() => {
@@ -78,6 +109,9 @@ const reservationTime = computed(() => {
 })
 
 const isCompact = computed(() => {
+  if (props.publicMode && visibleBounds.value) {
+    return visibleBounds.value.end - visibleBounds.value.start < 60
+  }
   return duration.value < 60
 })
 
@@ -86,6 +120,12 @@ const availabilityCategory = computed(() =>
 )
 
 const statusClass = computed(() => {
+  if (props.publicMode) {
+    if (props.reservation.kind === 'blocked') return 'blocked'
+    if (props.reservation.kind === 'institutional') return 'scheduled'
+    return 'confirmed'
+  }
+
   if (availabilityCategory.value === 'maintenance') {
     return 'maintenance'
   }
@@ -117,6 +157,8 @@ const statusClass = computed(() => {
 })
 
 const blockActionLabel = computed(() => {
+  if (props.publicMode) return 'Consultar ocupación'
+
   switch (availabilityCategory.value) {
     case 'maintenance':
       return 'Ver mantención'

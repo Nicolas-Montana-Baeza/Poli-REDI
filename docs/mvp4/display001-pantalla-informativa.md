@@ -7,9 +7,9 @@
 
 ## Alcance
 
-- Pantalla horizontal/kiosco de ocupaciones del día actual según `APP_TIMEZONE` (`America/Santiago` en la demo).
+- Calendario público interactivo de ocupaciones, con navegación de fechas ±7 días según `APP_TIMEZONE` (`America/Santiago`).
 - Reservas particulares, actividades institucionales/talleres y bloqueos vigentes.
-- Visualización de horario, nombre de recurso y categoría genérica; actualización cada 60 s.
+- Cuadrícula original de Poli-REDI, filtros de instalaciones, detalle público de ocupación, controles de escala y modo televisión con recorrido automático; actualización cada 60 s.
 - Sin acciones de reserva, edición, cancelación, búsqueda de usuarios ni navegación administrativa.
 - No agrega migraciones SQL ni modifica el despliegue existente.
 
@@ -28,7 +28,7 @@
 | ID | Definición | Implementación | Pruebas | Estado |
 | --- | --- | --- | --- | --- |
 | RF-027 | Ver cronograma del día en pantalla informativa | `frontend/src/views/PublicScheduleView.vue`, `backend/internal/handlers/display001_public_schedule.go` | `PublicScheduleView.test.js` | Candidato |
-| HU-020 | Consultar ocupación sin interactuar | `/pantalla-informativa` | `PublicScheduleView.test.js` | Candidato |
+| HU-020 | Consultar ocupaciones sin modificar reservas | `/pantalla-informativa` | `PublicScheduleView.test.js` | Candidato |
 | CU-012 | Abrir vista pública y recibir programación | `GET /api/public/schedule` | `display001_routes_test.go` | Candidato |
 | RNF-013 | Lectura pública minimizada, sin escritura | `public_schedule.go`, `display001_schedule.go` | `display001_schedule_test.go` | Candidato |
 | RNF-008 | Protección de datos personales | Proyección allowlist Go | Test de JSON sin datos personales | Candidato |
@@ -41,7 +41,7 @@
 - [x] Flag explícito habilita únicamente `GET /api/public/schedule`.
 - [x] JSON público no contiene PII, títulos libres, IDs de reservas ni códigos.
 - [ ] Abrir pantalla no necesita login ni bootstrap MSAL.
-- [ ] Solo muestra fecha, hora, instalación, categoría y rango horario.
+- [x] Muestra únicamente información pública permitida de las ocupaciones, sin datos personales.
 - [ ] Se actualiza cada minuto, sin cambios de datos desde la pantalla.
 - [ ] Mostrar carga, vacío, deshabilitación y fallo de red sin datos obsoletos.
 - [x] `go test ./...`, `go vet ./...`, frontend unitarias/componentes/build pasan.
