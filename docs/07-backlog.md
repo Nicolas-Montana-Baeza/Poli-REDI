@@ -3828,7 +3828,7 @@ Prioridad: P0
 Labels: `backend`, `testing`, `reservas`, `security`, `codex-ready`, `mvp1`
 Estado registrado previamente (historico): Partially Done
 
-**Estado vigente (2026-10-27):** Cobertura ampliada; cierre transversal pendiente.
+**Estado vigente (2026-11-29):** Criterios funcionales cubiertos y validados localmente en PostgreSQL 16 efimero; CI remoto y cierre transversal pendientes.
 
 **Evidencia vigente:** Existen pruebas Go de reglas, concurrencia, permisos e integracion PostgreSQL.
 
@@ -3848,29 +3848,45 @@ Crear pruebas deterministas de la capa servicio para cerrar las reglas criticas 
 
 ### Casos minimos
 
-- [ ] Crear reserva valida.
-- [ ] Rechazar recurso inexistente.
-- [ ] Rechazar usuario inexistente.
-- [ ] Rechazar usuario normal sin RUT.
-- [ ] Rechazar recurso inactivo.
-- [ ] Rechazar recurso informativo.
-- [ ] Rechazar recurso solo admin para usuario normal.
-- [ ] Rechazar conflicto horario.
+- [x] Crear reserva valida.
+- [x] Rechazar recurso inexistente.
+- [x] Rechazar usuario inexistente.
+- [x] Rechazar usuario normal sin RUT.
+- [x] Rechazar recurso inactivo.
+- [x] Rechazar recurso informativo.
+- [x] Rechazar recurso solo admin para usuario normal.
+- [x] Rechazar conflicto horario.
 - [x] Rechazar `status` controlado por cliente o ignorarlo de forma segura segun contrato.
 - [x] Crear siempre con estado inicial del servidor.
 - [x] Rechazar duracion y horario operativo invalidos.
 - [x] Clasificar y cancelar correctamente usando `APP_TIMEZONE` y reloj inyectable.
-- [ ] Rechazar usuario bloqueado.
-- [ ] Rechazar cruce con bloqueo.
-- [ ] Rechazar cruce con actividad programada.
-- [ ] Cancelar reserva propia.
-- [ ] Cancelar reserva como admin.
-- [ ] Rechazar cancelacion sin permisos.
-- [ ] Rechazar cancelacion de reserva inexistente.
-- [ ] Rechazar cancelacion duplicada.
-- [ ] Rechazar cancelacion de estado no activo.
-- [ ] Usuario normal no accede a endpoints admin.
-- [ ] `go test ./...` ejecuta pruebas reales y reporta paquetes con casos de test.
+- [x] Rechazar usuario bloqueado.
+- [x] Rechazar cruce con bloqueo.
+- [x] Rechazar cruce con actividad programada.
+- [x] Cancelar reserva propia.
+- [x] Cancelar reserva como admin.
+- [x] Rechazar cancelacion sin permisos.
+- [x] Rechazar cancelacion de reserva inexistente.
+- [x] Rechazar cancelacion duplicada.
+- [x] Rechazar cancelacion de estado no activo.
+- [x] Usuario normal no accede a endpoints admin.
+- [x] `go test ./...` ejecuta pruebas reales y reporta paquetes con casos de test.
+
+### Evidencia local QA-001 — 2026-11-29
+
+- Validaciones de entrada y reloj inyectable: PASS.
+- Frecuencia semanal y concurrencia PG16: PASS.
+- Cancelacion autorizada, siete escenarios PG16: PASS.
+- Creacion y conflictos, cuatro escenarios PG16: PASS.
+- Elegibilidad de usuarios y recursos PG16: PASS.
+- Bloqueo administrativo: PASS.
+- Disponibilidad institucional: PASS.
+- Autorizacion HTTP administrativa: PASS.
+- `go test ./...` y `go vet ./...`: PASS.
+- Registro: `docs/mvp4/qa001-regresion-backend.md`.
+- Sin despliegue ni validacion de produccion institucional.
+- CI GitHub Actions pendiente de resolver problema de billing.
+
 
 ## QA-002 - Agregar pruebas frontend basicas
 
