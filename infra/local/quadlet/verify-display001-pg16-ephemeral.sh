@@ -6,7 +6,12 @@ set -Eeuo pipefail
 repo="${1:-$PWD}"
 cd -- "$repo"
 repo="$PWD"
-test "$(git branch --show-current)" = "feature/mvp4"
+branch="$(git branch --show-current)"
+[[ "$branch" == "feature/mvp4" ||
+   "$branch" == "feature/display001-calendario-interactivo" ]] || {
+  echo "Rama no autorizada: $branch" >&2
+  exit 1
+}
 git merge-base --is-ancestor 53814e4 HEAD
 git diff --quiet
 git diff --cached --quiet
@@ -248,6 +253,40 @@ func TestDISPLAY001EphemeralPostgresHTTP(t *testing.T) {
         if strings.Contains(string(body), forbidden) { t.Fatalf("Fuga de campo o dato %q", forbidden) }
     }
     if resp.Header.Get("Cache-Control") != "no-store" { t.Fatal("Falta Cache-Control no-store") }
+
+    loc, err := time.LoadLocation("America/Santiago")
+    if err != nil { t.Fatal(err) }
+
+    tomorrow := time.Now().In(loc).AddDate(0, 0, 1).Format("2006-01-02")
+    nextReq := httptest.NewRequest(http.MethodGet,
+        "/api/public/schedule?date="+tomorrow, nil)
+    nextResp, err := app.Test(nextReq, 10000)
+    if err != nil { t.Fatal(err) }
+    defer nextResp.Body.Close()
+
+    nextBody, err := io.ReadAll(nextResp.Body)
+    if err != nil { t.Fatal(err) }
+
+    var nextData struct { Date string `json:"date"` }
+    if nextResp.StatusCode != 200 ||
+       json.Unmarshal(nextBody, &nextData) != nil ||
+       nextData.Date != tomorrow {
+        t.Fatalf("Fecha futura inválida: HTTP %d, %s",
+            nextResp.StatusCode, nextBody)
+    }
+
+    invalidReq := httptest.NewRequest(http.MethodGet,
+        "/api/public/schedule?date=1900-01-01", nil)
+    invalidResp, err := app.Test(invalidReq, 10000)
+    if err != nil { t.Fatal(err) }
+    defer invalidResp.Body.Close()
+
+    if invalidResp.StatusCode != 400 {
+        t.Fatalf("Fecha fuera de rango: HTTP %d",
+            invalidResp.StatusCode)
+    }
+
+    t.Log("DISPLAY001-PG16-DATE-NAVIGATION-PASS")
     t.Log("DISPLAY001-PG16-HTTP-PRIVACY-READONLY-PASS")
 
     t.Setenv("DISPLAY001_ENABLED", "")

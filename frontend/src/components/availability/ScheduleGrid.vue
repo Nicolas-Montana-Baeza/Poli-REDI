@@ -8,6 +8,10 @@ import {
 } from '@/utils/reservationRules'
 
 const props = defineProps({
+  publicMode: {
+    type: Boolean,
+    default: false
+  },
   resources: {
     type: Array,
     default: () => []
@@ -104,11 +108,13 @@ const handleReservationFocused = (reservationId) => {
       <div>
 
         <h2>
-          Disponibilidad
+          {{ publicMode ? 'Cronograma informativo' : 'Disponibilidad' }}
         </h2>
 
         <p>
-          Selecciona cualquier punto de la línea de tiempo para crear una reserva.
+          {{ publicMode
+            ? 'Selecciona una ocupación para consultar sus horarios.'
+            : 'Selecciona cualquier punto de la línea de tiempo para crear una reserva.' }}
         </p>
 
       </div>
@@ -117,6 +123,7 @@ const handleReservationFocused = (reservationId) => {
 
     <!-- UX-001: leyenda de estados -->
     <div
+      v-if="!publicMode"
       class="availability-legend"
       role="group"
       aria-label="Leyenda de disponibilidad"
@@ -135,8 +142,27 @@ const handleReservationFocused = (reservationId) => {
       </span>
     </div>
 
+    <div
+      v-if="publicMode"
+      class="availability-legend"
+      aria-label="Tipos de ocupación"
+    >
+      <span class="legend-item">
+        <span class="legend-swatch legend-reserved" />
+        Reserva particular
+      </span>
+      <span class="legend-item">
+        <span class="legend-swatch legend-institutional" />
+        Actividad institucional
+      </span>
+      <span class="legend-item">
+        <span class="legend-swatch legend-blocked" />
+        No disponible
+      </span>
+    </div>
+
     <p
-      v-if="resources.length > 1"
+      v-if="resources.length > 1 && !publicMode"
       class="mobile-focus-hint"
     >
       En móvil, utiliza el filtro Recurso para ver
@@ -163,6 +189,7 @@ const handleReservationFocused = (reservationId) => {
         :key="resource.id"
 
         :resource="resource"
+        :public-mode="publicMode"
 
         :reservations="
           filteredReservations(resource.id)

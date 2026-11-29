@@ -15,8 +15,35 @@ import (
 func GetPublicSchedule(c *fiber.Ctx) error {
 	now := businessclock.Now()
 	location := businessclock.Location()
-	day := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, location)
-	tomorrow := day.AddDate(0, 0, 1) // Correcto incluso con cambios de DST.
+	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, location)
+	day := today
+
+	c.Set("Cache-Control", "no-store")
+
+	if requested := c.Query("date"); requested != "" {
+		if len(requested) != 10 {
+			return fiber.NewError(fiber.StatusBadRequest, "Fecha no válida")
+		}
+
+		parsed, parseErr := time.ParseInLocation(
+			"2006-01-02", requested, location,
+		)
+		if parseErr != nil || parsed.Format("2006-01-02") != requested {
+			return fiber.NewError(fiber.StatusBadRequest, "Fecha no válida")
+		}
+
+		if parsed.Before(today.AddDate(0, 0, -7)) ||
+			parsed.After(today.AddDate(0, 0, 7)) {
+			return fiber.NewError(
+				fiber.StatusBadRequest,
+				"Fecha fuera del rango permitido",
+			)
+		}
+
+		day = parsed
+	}
+
+	tomorrow := day.AddDate(0, 0, 1) // Respeta cambios de horario de verano.
 
 	items, err := services.GetPublicScheduleItems(day, tomorrow)
 	c.Set("Cache-Control", "no-store")

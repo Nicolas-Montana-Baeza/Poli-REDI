@@ -3,8 +3,13 @@
 const apiBase = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api')
   .replace(/\/+$/, '')
 
-export const fetchPublicSchedule = async ({ signal } = {}) => {
-  const response = await fetch(`${apiBase}/public/schedule`, {
+export const fetchPublicSchedule = async ({ signal, date } = {}) => {
+  const query = date
+    ? `?date=${encodeURIComponent(date)}`
+    : ''
+
+  const response = await fetch(
+    `${apiBase}/public/schedule${query}`, {
     method: 'GET',
     cache: 'no-store',
     credentials: 'omit',
