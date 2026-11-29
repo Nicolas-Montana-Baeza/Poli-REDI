@@ -1,5 +1,7 @@
 # SEC-006 S5 - Vinculacion historica supervisada
 
+> **Nota de vigencia (2026-11-29):** Este documento conserva el estado histórico del diseño. No debe interpretarse como el estado actual de implementación. Consultar `docs/mvp4/sec006-identidad-entra-cierre.md` y `docs/mvp4/cierre-tecnico-mvp4.md`. La validación local no autoriza despliegue institucional.
+
 Fecha: 2026-11-15
 Estado: DISEÑO PROPUESTO - NO IMPLEMENTADO
 

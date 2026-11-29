@@ -73,8 +73,29 @@ No equivalen a una prueba contra el tenant Entra
 institucional de producción ni sustituyen un pentest.
 
 La condición de carrera de revocación administrativa
-identificada en el trabajo REP-002 debe verificarse
-separadamente antes de declarar mitigado ese riesgo.
+identificada en REP-002 fue verificada separadamente
+en PostgreSQL 16 efímero. El bloqueo concurrente del
+administrador impidió registrar una infracción y no
+persistieron infracciones, auditorías ni notificaciones
+indebidas. Esta prueba no equivale a validación productiva.
 
 El corte operacional de Google Calendar corresponde
 a OPS-001 y no forma parte de SEC-006.
+
+## Ratificación de evidencia local — 2026-11-29
+
+Estado: cierre funcional local de SEC-006 ratificado.
+
+- Cinco criterios funcionales documentados como aceptados.
+- Verificador `verify-mvp3-policies-ephemeral.sh`: PASS.
+- Verificador `verify-rep002-race-ephemeral.sh`: PASS.
+- Revocación concurrente: operación indebida rechazada.
+- Infracciones, auditorías y notificaciones indebidas: cero.
+- Resultado de etapa: `POLIREDI-SEC006-E2-COMPLETE-PASS`.
+
+Esta ratificación no habilita `apply`, migraciones sobre
+bases persistentes, despliegue institucional ni operación
+con el tenant Entra real. La fase experimental del migrador
+y los experimentos de fencing permanecen fuera del cierre
+funcional. OPS-001 y la validación institucional siguen
+siendo dependencias separadas.

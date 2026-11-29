@@ -1,5 +1,7 @@
 # SEC-006 S5D4B2: ejecutor administrativo aislado
 
+> **Nota de vigencia (2026-11-29):** Este documento conserva el estado histórico del diseño. No debe interpretarse como el estado actual de implementación. Consultar `docs/mvp4/sec006-identidad-entra-cierre.md` y `docs/mvp4/cierre-tecnico-mvp4.md`. La validación local no autoriza despliegue institucional.
+
 Estado: DISEÑO. No implementado ni habilitado.
 
 ## 1. Objetivo
