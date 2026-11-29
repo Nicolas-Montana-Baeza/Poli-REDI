@@ -3878,7 +3878,7 @@ Prioridad: P1
 Labels: `frontend`, `testing`, `ux`, `accessibility`, `codex-ready`, `mvp1`
 Estado registrado previamente (historico): Partially Done
 
-**Estado vigente (2026-10-27):** Cobertura ampliada; cierre transversal pendiente.
+**Estado vigente (2026-11-29):** Criterios funcionales automatizados y validados localmente; CI y pruebas E2E institucionales pendientes.
 
 **Evidencia vigente:** Cierre MVP3 registra 43 pruebas de utilidades y 73 pruebas Vue.
 
@@ -3913,19 +3913,34 @@ Agregar pruebas o checklist automatizado para pantallas criticas.
 
 ### Casos minimos
 
-- [ ] Render de disponibilidad.
-- [ ] Estados de carga/error.
-- [ ] Formulario de reserva valida campos.
-- [ ] Router no entra en bucle.
-- [ ] Ruta desconocida muestra Not Found.
-- [ ] Usuario normal no entra a rutas administrativas.
-- [ ] Cargas concurrentes del usuario comparten una sola solicitud.
-- [ ] Usuario sin RUT no puede abrir creacion de reserva.
-- [ ] Recurso no reservable no abre el formulario.
-- [ ] Conflicto de horario mantiene error visible en el modal.
-- [ ] Cancelacion exige confirmacion antes de llamar a la API.
-- [ ] Helpers temporales cubren futura, en curso, finalizada y zona horaria definida.
+- [x] Render de disponibilidad.
+- [x] Estados de carga/error.
+- [x] Formulario de reserva valida campos.
+- [x] Router no entra en bucle.
+- [x] Ruta desconocida muestra Not Found.
+- [x] Usuario normal no entra a rutas administrativas.
+- [x] Cargas concurrentes del usuario comparten una sola solicitud.
+- [x] Usuario sin RUT no puede abrir creacion de reserva.
+- [x] Recurso no reservable no abre el formulario.
+- [x] Conflicto de horario mantiene error visible en el modal.
+- [x] Cancelacion exige confirmacion antes de llamar a la API.
+- [x] Helpers temporales cubren futura, en curso, finalizada y zona horaria definida.
 - [x] `npm test` y `npm run build` pasan para la base actual; falta ampliar los casos anteriores.
+
+### Evidencia local QA-002 — 2026-11-29
+
+- Utilidades Node: PASS.
+- Componentes Vue y vistas: PASS.
+- Router, autenticacion y stores incorporados a la suite oficial: PASS.
+- Formulario: validaciones, error del backend y cancelacion: PASS.
+- Disponibilidad: render, carga, error y restricciones: PASS.
+- Solicitudes concurrentes: respuesta obsoleta descartada: PASS.
+- Build Vite: PASS.
+- Registro: `docs/mvp4/qa002-regresion-frontend.md`.
+- Pendiente: E2E con navegador real y CI remota.
+- Dependencias: cinco avisos moderados de npm audit,
+  sin aplicar actualizaciones forzadas.
+
 
 ## UX-001 - Profesionalizar experiencia de disponibilidad y reserva
 
