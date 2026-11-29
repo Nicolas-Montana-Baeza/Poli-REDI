@@ -1,5 +1,15 @@
 # Poli-REDI - Resumen vigente para compartir
 
+<!-- MVP4-CIERRE-FINAL-20261129 -->
+
+> **Actualización MVP4 — 2026-11-29:**
+> cierre técnico local ratificado sobre `b0dd022`.
+> Go, frontend 195/195 y PostgreSQL 16 PASS.
+> El diagnóstico de septiembre conservado
+> más abajo representa una fotografía histórica.
+> No hay autorización institucional de producción.
+> Ver `docs/mvp4/acta-cierre-final-2026-11-29.md`.
+
 Fecha de corte: 2026-09-22
 
 ## Proposito

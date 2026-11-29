@@ -53,7 +53,7 @@ La condicion `AT_RISK` permite que futuros incrementos de notificaciones reaccio
 | MVP 1 | Base tecnica funcional | Dejar frontend, backend, base de datos, autenticacion, seguridad minima y demo online operando con datos reales. | Reabierto para pulido final |
 | MVP 2 | Flujo usuario completo | Permitir que un usuario normal consulte disponibilidad, solicite, confirme por participantes cuando corresponda, cancele y revise su informacion. | Avanzado; UX principal unificado |
 | MVP 3 | Administracion institucional | Completar calendario institucional, bloqueos, recursos y gestion administrativa. | Cerrado tecnicamente para prototipo (2026-10-24) |
-| MVP 4 | Entrega, calidad y soporte | Completar reportes, notificaciones, pruebas, documentacion y despliegue. | Cierre técnico local con salvedades (2026-11-27) |
+| MVP 4 | Entrega, calidad y soporte | Completar reportes, notificaciones, pruebas, documentacion y despliegue. | Cierre técnico local ratificado (2026-11-29); operación institucional pendiente |
 
 ## MVP 1 - Base tecnica funcional
 
@@ -540,12 +540,23 @@ Completar los elementos de soporte necesarios para entregar, defender, probar y 
 
 ### Estado actual
 
-Cierre técnico local del prototipo con salvedades
-(2026-11-27). La ejecución remota de CI, la validación
-integrada final y la autorización institucional
-permanecen pendientes.
+Cierre técnico local ratificado el 2026-11-29,
+sobre el commit `b0dd022`.
+
+Regresiones Go, Vue y PostgreSQL 16 efímero PASS.
+Validación en destino y autorización institucional
+pendientes.
 
 ### Pendientes para cierre completo
+
+**Nota de vigencia — 2026-11-29:** el listado
+siguiente conserva el diagnóstico anterior.
+No representa por sí solo los bloqueantes actuales
+del cierre técnico local.
+
+Los avances posteriores de REP-001, REP-002,
+SEC-006, RF-022, BACK-021 y BACK-022
+se consolidan en el acta final.
 
 **Documentacion y trazabilidad:**
 
@@ -611,6 +622,23 @@ No se reabren automáticamente los módulos validados.
 EV-010 y OPS-001 requieren decisiones institucionales.
 
 Referencia: `docs/mvp4/cierre-tecnico-mvp4.md`.
+
+### Ratificación final — 2026-11-29
+
+<!-- MVP4-CIERRE-FINAL-20261129 -->
+
+**Cierre técnico local MVP4 ratificado.**
+
+Commit funcional: `b0dd022`.
+
+Backend PASS; frontend 195/195 PASS;
+PostgreSQL 16 efímero PASS.
+
+Las condiciones productivas e institucionales
+continúan pendientes.
+
+Referencia:
+`docs/mvp4/acta-cierre-final-2026-11-29.md`.
 
 ## Dependencias entre MVPs
 

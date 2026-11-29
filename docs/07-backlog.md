@@ -1,5 +1,14 @@
 ﻿# Poli-REDI - Backlog maestro
 
+<!-- MVP4-CIERRE-FINAL-20261129 -->
+
+> **Actualización vigente — 2026-11-29:**
+> MVP4 tiene cierre técnico local ratificado
+> sobre `b0dd022`.
+> Las entradas históricas mantienen su contexto.
+> Referencia:
+> `docs/mvp4/acta-cierre-final-2026-11-29.md`.
+
 
 > **Nota EV-011 (2026-08-20):** este backlog contiene tareas cerradas durante la etapa Azure SQL de julio de 2026. Esas entradas se conservan como evidencia historica y no deben reinterpretarse como arquitectura vigente. PostgreSQL 16 es ahora la fuente de verdad. Las tareas nuevas deben usar migraciones `PG16_*`; los restos T-SQL se consideran deuda de migracion.
 
@@ -5153,3 +5162,27 @@ identificación de personas, datos privados ni operaciones de reserva.
 **Historia:** HU-020. **Caso de uso:** CU-012.
 **Evidencia:** `docs/mvp4/display001-pantalla-informativa.md`, `docs/mvp4/display001-review.md` y `infra/local/quadlet/verify-display001-pg16-ephemeral.sh`.
 **Límite:** endpoint deshabilitado por defecto y sin autorización productiva.
+
+## Corte final MVP4 — 2026-11-29
+
+**Estado:** CIERRE TÉCNICO LOCAL RATIFICADO.
+
+Regresión final Go: PASS.
+
+Frontend: 195/195 pruebas PASS.
+
+PostgreSQL 16 efímero:
+MVP3/SEC-006, REP-002, RES-012 y DISPLAY-001 PASS.
+
+QA-001, QA-002, SEC-006, REP-002,
+RES-012 y DISPLAY-001 cuentan con
+evidencia de validación técnica local.
+
+RF-022 conserva la opción A ratificada.
+
+No se autoriza despliegue institucional,
+migración persistente, OBO real,
+activación pública ni corte OPS-001.
+
+Referencia:
+`docs/mvp4/acta-cierre-final-2026-11-29.md`.

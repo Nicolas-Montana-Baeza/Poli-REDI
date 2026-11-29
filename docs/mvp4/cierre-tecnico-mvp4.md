@@ -1,5 +1,13 @@
 # Poli-REDI — Cierre técnico MVP4
 
+<!-- MVP4-CIERRE-FINAL-20261129 -->
+
+> **Estado vigente — 2026-11-29:**
+> cierre técnico local MVP4 ratificado sobre `b0dd022`.
+> El corte del 27-11 conservado abajo es histórico.
+> Consultar `docs/mvp4/acta-cierre-final-2026-11-29.md`
+> para la decisión y sus salvedades.
+
 ## 1. Alcance
 
 El MVP4 consolida la entrega técnica del prototipo:
@@ -226,3 +234,21 @@ migraciones persistentes ni habilita SEC-006 apply.
 La fase de implementación y consolidación local
 del prototipo MVP4 se considera concluida
 con las limitaciones anteriores registradas.
+
+## 10. Ratificación final — 2026-11-29
+
+La regresión F2 sobre `b0dd022` aprobó Go,
+195 pruebas frontend, compilación Vite
+e integraciones PostgreSQL 16 efímeras.
+
+SEC-006 tiene cierre funcional local ratificado.
+RF-022 tiene decisión normativa ratificada.
+DISPLAY-001 fue recuperado, integrado y
+aprobado visualmente de manera informal.
+
+**Estado: cierre técnico local MVP4 aprobado
+con salvedades operativas.**
+
+No equivale a autorización de despliegue.
+
+Acta: `acta-cierre-final-2026-11-29.md`.
