@@ -4,6 +4,8 @@ import (
 	"time"
 
 	"poli-redi-api/internal/businessclock"
+	"poli-redi-api/internal/models"
+	"poli-redi-api/internal/repositories"
 	"poli-redi-api/internal/services"
 
 	"github.com/gofiber/fiber/v2"
@@ -52,10 +54,30 @@ func GetPublicSchedule(c *fiber.Ctx) error {
 		return sec005WritePublicError(c, fiber.StatusInternalServerError,
 			"No se pudo cargar el cronograma")
 	}
+	resources, err := repositories.GetPublicScheduleResources()
+	if err != nil {
+		sec005LogInternalFailure("display001_catalog", err)
+		return sec005WritePublicError(c, fiber.StatusInternalServerError,
+			"No se pudo cargar el catálogo")
+	}
+
+	allowed := make(map[int]bool)
+	for _, resource := range resources {
+		allowed[resource.ResourceID] = true
+	}
+
+	filtered := []models.PublicScheduleItem{}
+	for _, item := range items {
+		if allowed[item.ResourceID] {
+			filtered = append(filtered, item)
+		}
+	}
+
 	return c.JSON(fiber.Map{
+		"resources":   resources,
 		"date":        day.Format("2006-01-02"),
 		"timeZone":    location.String(),
 		"generatedAt": now.Format(time.RFC3339),
-		"entries":     items,
+		"entries":     filtered,
 	})
 }

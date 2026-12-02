@@ -450,3 +450,27 @@ func UpdateResourceConfiguration(
 
 	return GetResourceByID(id)
 }
+
+func GetPublicScheduleResources() ([]models.PublicScheduleResource, error) {
+	rows, err := database.DB.QueryContext(context.Background(), `
+        SELECT r.id, r.name
+        FROM resources r
+        JOIN venues v ON v.id = r.venue_id
+        WHERE r.is_active AND v.is_active
+          AND r.reservation_mode <> 'ADMIN_ONLY'
+        ORDER BY r.name, r.id
+    `)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	result := []models.PublicScheduleResource{}
+	for rows.Next() {
+		var item models.PublicScheduleResource
+		if err := rows.Scan(&item.ResourceID, &item.ResourceName); err != nil {
+			return nil, err
+		}
+		result = append(result, item)
+	}
+	return result, rows.Err()
+}

@@ -13,3 +13,8 @@ type PublicScheduleItem struct {
 	Kind            string    `json:"kind"`
 	Label           string    `json:"label"`
 }
+
+type PublicScheduleResource struct {
+	ResourceID   int    `json:"resourceId"`
+	ResourceName string `json:"resourceName"`
+}

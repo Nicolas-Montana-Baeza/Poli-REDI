@@ -1046,3 +1046,36 @@ func IsUserAdmin(userID int) (bool, error) {
 	err := database.DB.QueryRowContext(context.Background(), `SELECT is_admin FROM users WHERE id = $1 AND is_blocked = false`, userID).Scan(&isAdmin)
 	return isAdmin, err
 }
+
+func GetPublicActiveReservationsForAvailability(
+	from, to, now time.Time,
+) ([]models.Reservation, error) {
+	rows, err := database.DB.QueryContext(context.Background(), `
+        SELECT `+reservationColumns+reservationJoins+`
+        WHERE r.status IN ('PENDING', 'CONFIRMED')
+          AND r.start_time < $2
+          AND r.end_time > $1
+          AND r.reservation_mode_snapshot = 'RESERVABLE'
+          AND NOT (
+              r.status = 'PENDING'
+              AND r.group_capacity_snapshot IS NOT NULL
+              AND r.start_time - make_interval(
+                  mins => p.confirmation_deadline_minutes
+              ) < $3
+              AND (
+                  SELECT COUNT(*)
+                  FROM participants participant
+                  WHERE participant.reservation_id = r.id
+                    AND participant.status = 'CONFIRMED'
+              ) < COALESCE(
+                  r.group_minimum_participants_snapshot,
+                  p.minimum_participants
+              )
+          )
+        ORDER BY r.start_time ASC
+    `, from, to, now)
+	if err != nil {
+		return nil, err
+	}
+	return scanReservationRows(rows)
+}

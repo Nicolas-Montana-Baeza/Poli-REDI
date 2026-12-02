@@ -3,13 +3,21 @@ package services
 import (
 	"time"
 
+	"poli-redi-api/internal/businessclock"
 	"poli-redi-api/internal/models"
+	"poli-redi-api/internal/repositories"
 )
 
 // GetPublicScheduleItems es una lectura: no ejecuta runReservationHousekeeping
 // ni modifica reservas, participantes, bloqueos o programación institucional.
 func GetPublicScheduleItems(from, to time.Time) ([]models.PublicScheduleItem, error) {
-	items, err := getAvailabilityItemsReadOnly(from, to, 0, false)
+	items, err := getAvailabilityItemsWithReservations(from, to,
+		func() ([]models.Reservation, error) {
+			return repositories.GetPublicActiveReservationsForAvailability(
+				from, to, businessclock.Now(),
+			)
+		},
+	)
 	if err != nil {
 		return nil, err
 	}

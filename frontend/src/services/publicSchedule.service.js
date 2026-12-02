@@ -24,6 +24,7 @@ export const fetchPublicSchedule = async ({ signal, date } = {}) => {
 
   const data = await response.json()
   if (!data || !Array.isArray(data.entries) ||
+      !Array.isArray(data.resources) ||
       !/^\d{4}-\d{2}-\d{2}$/.test(data.date)) {
     throw new Error('Respuesta de cronograma no válida')
   }

@@ -98,25 +98,23 @@ const entries = computed(() =>
     .filter(Boolean)
 )
 
-const resources = computed(() => {
-  const map = new Map()
-
-  for (const item of entries.value) {
-    if (!map.has(item.resourceId)) {
-      map.set(item.resourceId, {
-        id: item.resourceId,
-        name: item.resourceName,
-        type: 'Instalación deportiva',
-        bookingEnabled: false,
-        status: 'available'
-      })
-    }
-  }
-
-  return [...map.values()].sort((a, b) =>
-    a.name.localeCompare(b.name, 'es')
-  )
-})
+const resources = computed(() =>
+  (Array.isArray(schedule.value.resources)
+    ? schedule.value.resources : [])
+    .filter(item =>
+      Number.isInteger(item.resourceId) &&
+      item.resourceId > 0 &&
+      typeof item.resourceName === 'string' &&
+      item.resourceName.trim())
+    .map(item => ({
+      id: item.resourceId,
+      name: item.resourceName,
+      type: 'Instalación deportiva',
+      bookingEnabled: false,
+      status: 'available'
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name, 'es'))
+)
 
 const visibleResources = computed(() =>
   resourceFilter.value
@@ -451,11 +449,11 @@ onUnmounted(() => {
       <p v-else-if="error" class="state-card error" role="status">
         {{ error }}
       </p>
-      <p v-else-if="resources.length === 0" class="state-card">
+      <p v-else-if="entries.length === 0" class="state-card">
         No hay ocupaciones programadas para este día.
       </p>
       <ScheduleGrid
-        v-else
+        v-if="!loading && !error && resources.length > 0"
         public-mode
         :resources="displayedResources"
         :reservations="displayedEntries"
