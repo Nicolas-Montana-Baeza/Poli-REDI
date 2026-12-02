@@ -220,11 +220,13 @@ func GetAllReservationsFiltered(
 // que PostgreSQL vuelva a evaluar la fila si una incorporación concurrente la
 // confirmó mientras este UPDATE esperaba su bloqueo.
 func ExpirePendingGroupReservations(now time.Time) (int64, error) {
-	return expirePendingGroupReservations(
-		context.Background(),
-		database.DB,
-		now,
-	)
+	return ExpirePendingGroupReservationsContext(context.Background(), now)
+}
+
+func ExpirePendingGroupReservationsContext(
+	ctx context.Context, now time.Time,
+) (int64, error) {
+	return expirePendingGroupReservations(ctx, database.DB, now)
 }
 
 func expirePendingGroupReservations(

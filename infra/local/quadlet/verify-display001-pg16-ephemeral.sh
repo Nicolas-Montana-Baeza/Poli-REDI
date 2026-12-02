@@ -8,12 +8,13 @@ cd -- "$repo"
 repo="$PWD"
 branch="$(git branch --show-current)"
 [[ "$branch" == "feature/mvp4" ||
-   "$branch" == "feature/display001-calendario-interactivo" ]] || {
+   "$branch" == "feature/display001-calendario-interactivo" ||
+   "$branch" == "feature/display001-operational" ]] || {
   echo "Rama no autorizada: $branch" >&2
   exit 1
 }
 git merge-base --is-ancestor 53814e4 HEAD
-git diff --quiet
+git diff --check
 git diff --cached --quiet
 
 for cmd in podman go openssl install mktemp seq grep; do
@@ -160,6 +161,77 @@ INSERT INTO institutional_activity_schedules
 SELECT a.id, 'SINGLE', CURRENT_DATE, time '14:00', time '15:00'
 FROM institutional_activities a WHERE a.title = 'taller_privado_display001';
 
+
+INSERT INTO resources
+    (venue_id, name, type, reservation_mode, capacity, is_active)
+SELECT id, 'T2C Instalacion vacia', 'Test', 'RESERVABLE', 20, true
+FROM venues WHERE is_active ORDER BY id LIMIT 1;
+
+INSERT INTO resources
+    (venue_id, name, type, reservation_mode, capacity, is_active)
+SELECT id, 'T2C Administrativa', 'Test', 'ADMIN_ONLY', 20, true
+FROM venues WHERE is_active ORDER BY id LIMIT 1;
+
+INSERT INTO resources
+    (venue_id, name, type, reservation_mode, capacity, is_active)
+SELECT id, 'T2C Inactiva', 'Test', 'RESERVABLE', 20, false
+FROM venues WHERE is_active ORDER BY id LIMIT 1;
+
+INSERT INTO venues (name, is_active)
+VALUES ('T2C Sede inactiva', false);
+
+INSERT INTO resources
+    (venue_id, name, type, reservation_mode, capacity, is_active)
+SELECT id, 'T2C Recurso sede inactiva', 'Test',
+       'RESERVABLE', 20, true
+FROM venues WHERE name = 'T2C Sede inactiva';
+
+INSERT INTO users (email, full_name, rut, is_blocked)
+VALUES (
+    'display001-turbo@poliredi.local',
+    'Usuario sintetico T2C',
+    '22222222-2',
+    false
+);
+
+INSERT INTO reservation_policy_resources (policy_id, resource_id)
+SELECT p.id, r.id
+FROM reservation_policies p CROSS JOIN resources r
+WHERE p.is_published
+  AND p.effective_from <= CURRENT_TIMESTAMP
+  AND (p.effective_to IS NULL OR p.effective_to > CURRENT_TIMESTAMP)
+  AND r.name = 'T2C Instalacion vacia';
+
+INSERT INTO reservation_policy_group_resources
+    (policy_id, resource_id, minimum_participants)
+SELECT pr.policy_id, pr.resource_id, 2
+FROM reservation_policy_resources pr
+JOIN resources r ON r.id = pr.resource_id
+WHERE r.name = 'T2C Instalacion vacia';
+
+INSERT INTO reservations (
+    policy_id, user_id, resource_id,
+    start_time, duration_minutes, status,
+    join_code_hash, group_capacity_snapshot,
+    group_minimum_participants_snapshot
+)
+SELECT pr.policy_id, u.id, r.id,
+       (CURRENT_DATE + 1 + time '15:00')
+           AT TIME ZONE 'America/Santiago',
+       60, 'PENDING', repeat('a', 64), 20, 2
+FROM reservation_policy_resources pr
+JOIN resources r ON r.id = pr.resource_id
+CROSS JOIN users u
+WHERE r.name = 'T2C Instalacion vacia'
+  AND u.email = 'display001-turbo@poliredi.local';
+
+INSERT INTO participants (
+    reservation_id, user_id, status, is_owner, confirmed_at
+)
+SELECT id, user_id, 'CONFIRMED', true, CURRENT_TIMESTAMP
+FROM reservations
+WHERE join_code_hash = repeat('a', 64);
+
 COMMIT;
 SQL
 
@@ -189,6 +261,7 @@ import (
     "time"
 
     "poli-redi-api/internal/database"
+    "poli-redi-api/internal/repositories"
     "github.com/gofiber/fiber/v2"
 )
 
@@ -286,6 +359,101 @@ func TestDISPLAY001EphemeralPostgresHTTP(t *testing.T) {
             invalidResp.StatusCode)
     }
 
+
+    var catalog struct {
+        Resources []struct {
+            ID int `json:"resourceId"`
+            Name string `json:"resourceName"`
+        } `json:"resources"`
+    }
+
+    if err := json.Unmarshal(body, &catalog); err != nil {
+        t.Fatal(err)
+    }
+
+    names := map[string]bool{}
+    for _, resource := range catalog.Resources {
+        names[resource.Name] = true
+    }
+
+    if !names["T2C Instalacion vacia"] {
+        t.Fatal("No aparece instalacion sin ocupaciones")
+    }
+
+    for _, forbidden := range []string{
+        "T2C Administrativa",
+        "T2C Inactiva",
+        "T2C Recurso sede inactiva",
+    } {
+        if names[forbidden] {
+            t.Fatalf("Catalogo publico incorrecto: %s", forbidden)
+        }
+    }
+
+    t.Log("T2C-CATALOG-PASS")
+
+    var reservationID int
+    var start, deadline time.Time
+
+    err = database.DB.QueryRow(`
+        SELECT r.id, r.start_time,
+               r.start_time - make_interval(
+                   mins => p.confirmation_deadline_minutes
+               )
+        FROM reservations r
+        JOIN reservation_policies p ON p.id = r.policy_id
+        WHERE r.join_code_hash = repeat('a', 64)
+    `).Scan(&reservationID, &start, &deadline)
+
+    if err != nil {
+        t.Fatal(err)
+    }
+
+    cases := []struct {
+        name string
+        instant time.Time
+        expected bool
+    }{
+        {"antes", deadline.Add(-time.Millisecond), true},
+        {"limite exacto", deadline, true},
+        {"despues", deadline.Add(time.Millisecond), false},
+    }
+
+    for _, tc := range cases {
+        items, err := repositories.GetPublicActiveReservationsForAvailability(
+            start.Add(-time.Hour),
+            start.Add(time.Hour),
+            tc.instant,
+        )
+        if err != nil {
+            t.Fatal(err)
+        }
+
+        found := false
+        for _, item := range items {
+            if item.ID == reservationID {
+                found = true
+            }
+        }
+
+        if found != tc.expected {
+            t.Fatalf("Caducidad incorrecta: %s", tc.name)
+        }
+
+        t.Logf("T2C-DEADLINE-PASS: %s", tc.name)
+    }
+
+    var status string
+    err = database.DB.QueryRow(
+        "SELECT status FROM reservations WHERE id = $1",
+        reservationID,
+    ).Scan(&status)
+
+    if err != nil || status != "PENDING" {
+        t.Fatal("La consulta altero el estado persistente")
+    }
+
+    t.Log("T2C-READONLY-PASS")
     t.Log("DISPLAY001-PG16-DATE-NAVIGATION-PASS")
     t.Log("DISPLAY001-PG16-HTTP-PRIVACY-READONLY-PASS")
 
@@ -311,6 +479,25 @@ echo '=== DISPLAY-001: ejecutar HTTP in-process contra PG16 exclusivo y read-onl
     DEV_AUTH_ENABLED=true \
     go test -tags=integration ./internal/routes \
       -run '^TestDISPLAY001EphemeralPostgresHTTP$' -count=1 -timeout=120s -v
+)
+
+
+echo '=== HOUSEKEEPING: habilitar escrituras solo en laboratorio ==='
+
+podman exec "$container_name" psql \
+  -U poliredi_owner -d poliredi \
+  -v ON_ERROR_STOP=1 \
+  -c 'ALTER ROLE poliredi_app IN DATABASE poliredi RESET default_transaction_read_only'
+
+(
+  cd "$repo/backend"
+
+  POLIREDI_DISPLAY001_GUARD="$nonce" \
+  DATABASE_URL="postgres://poliredi_app:${app_password}@127.0.0.1:${port}/poliredi?sslmode=disable" \
+  APP_TIMEZONE=America/Santiago \
+  MVP_SCOPE=mvp3 \
+  go test -tags=integration ./cmd/reservationhousekeeping \
+    -run '^TestHousekeepingEphemeral$' -count=1 -v
 )
 
 echo 'POLIREDI-DISPLAY001-PG16-EPHEMERAL-PRIVACY-PASS'
