@@ -1,0 +1,7 @@
+8fc2cc9f7574d9839473dc3ca0cb5dade613535ea003516e8c9f5f7f3347ecc3  ./evidencia-operativa.txt
+676d8cfc48795278625ec84b224a3b248a8decd4b4c91d6aca9a5802756da606  ./README.md
+a7da83e7da113777c94328b438b48df02ce5dc9f5947cbf942401d9892402fd4  ./systemd/poliredi-mvp4-frontend.service.example
+3c1258156d1f653e7db518e1d8ef757a274c5c7b9109f7d8a0063c89cd896a27  ./systemd/poliredi-mvp4-housekeeping.service.example
+7cbf6fbe1bf8c33d951eff6bb386d8c18933c73c292b3edb24e0637b52780f35  ./systemd/poliredi-mvp4-housekeeping.timer.example
+eafdfae79f3eb7fb4194280aff9461346d7c279ee3d9660a8e9cb9c4b94cec8e  ./systemd/poliredi-mvp4-lab.service.example
+94a8f24b970b4e736cb6a32c155eb90d8bf5fb4c119f284e5a0c40c5096b3d3d  ./systemd/start.sh.example

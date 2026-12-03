@@ -1,0 +1,15 @@
+[Unit]
+Description=Poli-REDI MVP4 frontend de laboratorio
+Requires=poliredi-mvp4-lab.service
+After=poliredi-mvp4-lab.service
+PartOf=poliredi-mvp4-lab.service
+
+[Service]
+Type=simple
+WorkingDirectory=@REPOSITORY_ROOT@/frontend
+ExecStart=@NODE_BIN@ @REPOSITORY_ROOT@/frontend/node_modules/vite/bin/vite.js preview --host 127.0.0.1 --port 15174 --strictPort
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

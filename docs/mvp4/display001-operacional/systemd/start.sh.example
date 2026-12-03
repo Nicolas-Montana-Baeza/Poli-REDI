@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+pod="poliredi-mvp4-lab"
+db="${pod}-db"
+executor="${pod}-executor"
+api="${pod}-api"
+
+ensure_running() {
+    if [[ "$(podman inspect \
+        -f '{{.State.Running}}' "$1")" != true ]]; then
+        podman start "$1"
+    fi
+}
+
+podman pod exists "$pod"
+
+ensure_running "$db"
+
+ready=0
+
+for attempt in $(seq 1 45); do
+    if podman exec "$db" \
+        pg_isready -h 127.0.0.1 \
+        -U poliredi_owner -d poliredi \
+        >/dev/null 2>&1; then
+
+        ready=1
+        break
+    fi
+
+    sleep 2
+done
+
+test "$ready" = 1
+
+echo "MVP4-POSTGRESQL-READY"
+
+ensure_running "$executor"
+ensure_running "$api"
+
+for attempt in $(seq 1 45); do
+
+    if curl --max-time 3 -fsS \
+        http://127.0.0.1:18084/api/health \
+        >/dev/null 2>&1 \
+        && [[ "$(podman inspect \
+        -f '{{.State.Running}}' "$executor")" = true ]]; then
+
+        echo "MVP4-LAB-READY"
+        exit 0
+    fi
+
+    sleep 2
+done
+
+echo "MVP4-LAB-STARTUP-FAIL"
+exit 1

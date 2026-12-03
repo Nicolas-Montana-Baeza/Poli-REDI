@@ -1,0 +1,9 @@
+[Unit]
+Description=Poli-REDI MVP4 expiracion de reservas
+Requires=poliredi-mvp4-lab.service
+After=poliredi-mvp4-lab.service
+
+[Service]
+Type=oneshot
+ExecStart=@PODMAN_BIN@ exec --env RESERVATION_HOUSEKEEPING_ENABLED=true poliredi-mvp4-lab-api /runtime/reservationhousekeeping
+TimeoutStartSec=45

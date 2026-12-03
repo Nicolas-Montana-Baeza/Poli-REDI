@@ -1,0 +1,24 @@
+=== FECHA ===
+2026-12-02T22:23:13-03:00
+=== REVISION ===
+5c98f11ab113ea4fa754e2220470cc22905b758f
+5c98f11 feat(reservations): add isolated expiration housekeeping and integration tests
+338a9df fix(display001): complete resource catalog and pending expiration projection
+=== SERVICIOS ===
+poliredi-mvp4-lab.service: active
+poliredi-mvp4-frontend.service: active
+poliredi-mvp4-housekeeping.timer: active
+=== HEALTH LABORATORIO ===
+{"message":"Poli-REDI API funcionando","status":"ok"}
+=== DISPLAY-001 ===
+resources: 9
+entries: 3
+DISPLAY001-PASS
+=== HOUSEKEEPING ===
+2026/12/03 01:20:36 HOUSEKEEPING-PASS cancelled=0
+2026/12/03 01:21:36 HOUSEKEEPING-PASS cancelled=0
+2026/12/03 01:22:37 HOUSEKEEPING-PASS cancelled=0
+=== LINGER ===
+Linger=yes
+=== HEALTH SERVICIO ORIGINAL ===
+{"message":"Poli-REDI API funcionando","status":"ok"}

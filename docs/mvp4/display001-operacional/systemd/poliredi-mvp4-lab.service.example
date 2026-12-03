@@ -1,0 +1,13 @@
+[Unit]
+Description=Poli-REDI MVP4 laboratorio integrado
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=@LAB_ROOT@/operations/start.sh
+ExecStop=@PODMAN_BIN@ pod stop --time 15 poliredi-mvp4-lab
+TimeoutStartSec=150
+TimeoutStopSec=60
+
+[Install]
+WantedBy=default.target
