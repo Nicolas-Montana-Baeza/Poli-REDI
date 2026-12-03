@@ -1,0 +1,58 @@
+# SEC-006: construcción compartida, imágenes finales separadas.
+FROM docker.io/library/golang:1.26-alpine AS builder
+
+WORKDIR /src
+
+COPY go.mod go.sum ./
+RUN go mod download
+
+# Lista explícita: no copiar archivos .env ni secretos del proyecto.
+COPY cmd/ ./cmd/
+COPY internal/ ./internal/
+
+RUN CGO_ENABLED=0 GOOS=linux go build \
+    -buildvcs=false -trimpath \
+    -o /out/poliredi-api ./cmd \
+    && CGO_ENABLED=0 GOOS=linux go build \
+    -buildvcs=false -trimpath \
+    -o /out/poliredi-adminexecutor ./cmd/adminexecutor
+
+RUN CGO_ENABLED=0 GOOS=linux go build \
+    -buildvcs=false -trimpath \
+    -o /out/poliredi-housekeeping ./cmd/reservationhousekeeping
+
+FROM docker.io/library/alpine:3.22 AS runtime
+
+RUN apk add --no-cache ca-certificates tzdata \
+    && addgroup -S poliredi \
+    && adduser -S -G poliredi poliredi
+
+WORKDIR /app
+USER poliredi
+
+# Imagen pública: no contiene el ejecutable del administrador.
+FROM runtime AS sec006-api
+
+COPY --from=builder --chown=poliredi:poliredi \
+    /out/poliredi-api /app/server
+
+EXPOSE 3000
+CMD ["/app/server"]
+
+# Imagen del ejecutor: no contiene el servidor público.
+# El puerto 3206 no se publica; el listener exige loopback.
+FROM runtime AS sec006-executor
+
+COPY --from=builder --chown=poliredi:poliredi \
+    /out/poliredi-adminexecutor /app/adminexecutor
+
+CMD ["/app/adminexecutor"]
+
+
+# Imagen independiente para mantenimiento programado.
+FROM runtime AS sec006-housekeeping
+
+COPY --from=builder --chown=poliredi:poliredi \
+    /out/poliredi-housekeeping /app/reservationhousekeeping
+
+CMD ["/app/reservationhousekeeping"]
