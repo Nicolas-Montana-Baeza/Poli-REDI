@@ -1,5 +1,5 @@
 # SEC-006: construcción compartida, imágenes finales separadas.
-FROM docker.io/library/golang:1.26-alpine AS builder
+FROM docker.io/library/golang:1.26.11-alpine AS builder
 
 WORKDIR /src
 
@@ -23,6 +23,7 @@ RUN CGO_ENABLED=0 GOOS=linux go build \
 
 FROM docker.io/library/alpine:3.22 AS runtime
 
+RUN apk upgrade --no-cache
 RUN apk add --no-cache ca-certificates tzdata \
     && addgroup -S poliredi \
     && adduser -S -G poliredi poliredi
