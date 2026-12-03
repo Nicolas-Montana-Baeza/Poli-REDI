@@ -1,0 +1,122 @@
+
+=== API ===
+CRITICAL  | 2 -> 0
+HIGH      | 36 -> 0
+MEDIUM    | 37 -> 0
+LOW       | 22 -> 0
+UNKNOWN   | 2 -> 0
+TOTAL: 99 -> 0
+
+=== EXECUTOR ===
+CRITICAL  | 2 -> 0
+HIGH      | 35 -> 0
+MEDIUM    | 36 -> 0
+LOW       | 22 -> 0
+UNKNOWN   | 1 -> 0
+TOTAL: 96 -> 0
+
+=== HOUSEKEEPING ===
+CRITICAL  | 2 -> 0
+HIGH      | 35 -> 0
+MEDIUM    | 36 -> 0
+LOW       | 22 -> 0
+UNKNOWN   | 1 -> 0
+TOTAL: 96 -> 0
+
+=== CADDY ===
+CRITICAL  | 1 -> 0
+HIGH      | 62 -> 2
+MEDIUM    | 90 -> 7
+LOW       | 84 -> 0
+UNKNOWN   | 3 -> 1
+TOTAL: 240 -> 10
+usr/bin/caddy | HIGH | CVE-2026-116587 | github.com/go-jose/go-jose/v3 | v3.0.5 | NO-FIX
+usr/bin/caddy | MEDIUM | CVE-2026-116585 | github.com/go-jose/go-jose/v3 | v3.0.5 | NO-FIX
+usr/bin/caddy | MEDIUM | CVE-2026-116586 | github.com/go-jose/go-jose/v3 | v3.0.5 | NO-FIX
+usr/bin/caddy | MEDIUM | CVE-2026-128085 | go.opentelemetry.io/otel/sdk | v1.46.0 | 1.47.0
+usr/bin/caddy | MEDIUM | CVE-2026-128085 | go.opentelemetry.io/otel/sdk/log | v0.22.0 | 1.47.0
+usr/bin/caddy | MEDIUM | CVE-2026-128085 | go.opentelemetry.io/otel/trace | v1.46.0 | 1.47.0
+usr/bin/caddy | UNKNOWN | GO-2026-5932 | golang.org/x/crypto | v0.57.0 | 0.58.1-0.20261009181718-2f1f834330b2
+usr/bin/caddy | HIGH | CVE-2026-78661 | golang.org/x/net | v0.60.0 | 0.62.0
+usr/bin/caddy | MEDIUM | CVE-2026-97045 | golang.org/x/net | v0.60.0 | 0.62.0
+usr/bin/caddy | MEDIUM | CVE-2026-97054 | stdlib | v1.27.3 | 1.26.11, 1.27.4
+
+=== POSTGRES ===
+CRITICAL  | 1 -> 1
+HIGH      | 69 -> 24
+MEDIUM    | 62 -> 32
+LOW       | 26 -> 3
+UNKNOWN   | 1 -> 1
+TOTAL: 159 -> 61
+usr/local/bin/gosu | UNKNOWN | CVE-2026-39824 | golang.org/x/sys | v0.1.0 | 0.44.0
+usr/local/bin/gosu | CRITICAL | CVE-2025-68121 | stdlib | v1.24.6 | 1.24.13, 1.25.7, 1.26.0-rc.3
+usr/local/bin/gosu | HIGH | CVE-2025-61726 | stdlib | v1.24.6 | 1.24.12, 1.25.6
+usr/local/bin/gosu | HIGH | CVE-2025-61729 | stdlib | v1.24.6 | 1.24.11, 1.25.5
+usr/local/bin/gosu | HIGH | CVE-2026-111943 | stdlib | v1.24.6 | 1.26.10, 1.27.3
+usr/local/bin/gosu | HIGH | CVE-2026-25679 | stdlib | v1.24.6 | 1.25.8, 1.26.1
+usr/local/bin/gosu | HIGH | CVE-2026-27145 | stdlib | v1.24.6 | 1.25.11, 1.26.4
+usr/local/bin/gosu | HIGH | CVE-2026-32280 | stdlib | v1.24.6 | 1.25.9, 1.26.2
+usr/local/bin/gosu | HIGH | CVE-2026-32281 | stdlib | v1.24.6 | 1.25.9, 1.26.2
+usr/local/bin/gosu | HIGH | CVE-2026-32283 | stdlib | v1.24.6 | 1.25.9, 1.26.2
+usr/local/bin/gosu | HIGH | CVE-2026-33811 | stdlib | v1.24.6 | 1.25.10, 1.26.3
+usr/local/bin/gosu | HIGH | CVE-2026-33814 | stdlib | v1.24.6 | 1.25.10, 1.26.3
+usr/local/bin/gosu | HIGH | CVE-2026-39820 | stdlib | v1.24.6 | 1.25.10, 1.26.3
+usr/local/bin/gosu | HIGH | CVE-2026-39821 | stdlib | v1.24.6 | 1.25.13, 1.26.6, 1.27.0-rc.3
+usr/local/bin/gosu | HIGH | CVE-2026-39822 | stdlib | v1.24.6 | 1.25.12, 1.26.5, 1.27.0-rc.2
+usr/local/bin/gosu | HIGH | CVE-2026-39836 | stdlib | v1.24.6 | 1.25.10, 1.26.3
+usr/local/bin/gosu | HIGH | CVE-2026-42499 | stdlib | v1.24.6 | 1.25.10, 1.26.3
+usr/local/bin/gosu | HIGH | CVE-2026-42504 | stdlib | v1.24.6 | 1.25.11, 1.26.4
+usr/local/bin/gosu | HIGH | CVE-2026-56853 | stdlib | v1.24.6 | 1.25.13, 1.26.6, 1.27.0-rc.3
+usr/local/bin/gosu | HIGH | CVE-2026-56858 | stdlib | v1.24.6 | 1.25.13, 1.26.6, 1.27.0-rc.3
+usr/local/bin/gosu | HIGH | CVE-2026-56859 | stdlib | v1.24.6 | 1.25.13, 1.26.6, 1.27.0-rc.3
+usr/local/bin/gosu | HIGH | CVE-2026-56860 | stdlib | v1.24.6 | 1.25.13, 1.26.6, 1.27.0-rc.3
+usr/local/bin/gosu | HIGH | CVE-2026-56862 | stdlib | v1.24.6 | 1.25.13, 1.26.6, 1.27.0-rc.3
+usr/local/bin/gosu | HIGH | CVE-2026-78667 | stdlib | v1.24.6 | 1.26.9, 1.27.2
+usr/local/bin/gosu | HIGH | CVE-2026-78669 | stdlib | v1.24.6 | 1.26.9, 1.27.2
+usr/local/bin/gosu | HIGH | CVE-2026-97031 | stdlib | v1.24.6 | 1.26.9, 1.27.2
+usr/local/bin/gosu | MEDIUM | CVE-2025-47912 | stdlib | v1.24.6 | 1.24.8, 1.25.2
+usr/local/bin/gosu | MEDIUM | CVE-2025-58183 | stdlib | v1.24.6 | 1.24.8, 1.25.2
+usr/local/bin/gosu | MEDIUM | CVE-2025-58185 | stdlib | v1.24.6 | 1.24.8, 1.25.2
+usr/local/bin/gosu | MEDIUM | CVE-2025-58187 | stdlib | v1.24.6 | 1.24.9, 1.25.3
+usr/local/bin/gosu | MEDIUM | CVE-2025-58188 | stdlib | v1.24.6 | 1.24.8, 1.25.2
+usr/local/bin/gosu | MEDIUM | CVE-2025-58189 | stdlib | v1.24.6 | 1.24.8, 1.25.2
+usr/local/bin/gosu | MEDIUM | CVE-2025-61723 | stdlib | v1.24.6 | 1.24.8, 1.25.2
+usr/local/bin/gosu | MEDIUM | CVE-2025-61724 | stdlib | v1.24.6 | 1.24.8, 1.25.2
+usr/local/bin/gosu | MEDIUM | CVE-2025-61725 | stdlib | v1.24.6 | 1.24.8, 1.25.2
+usr/local/bin/gosu | MEDIUM | CVE-2025-61727 | stdlib | v1.24.6 | 1.24.11, 1.25.5
+usr/local/bin/gosu | MEDIUM | CVE-2025-61728 | stdlib | v1.24.6 | 1.24.12, 1.25.6
+usr/local/bin/gosu | MEDIUM | CVE-2025-61730 | stdlib | v1.24.6 | 1.24.12, 1.25.6
+usr/local/bin/gosu | MEDIUM | CVE-2026-27142 | stdlib | v1.24.6 | 1.25.8, 1.26.1
+usr/local/bin/gosu | MEDIUM | CVE-2026-32282 | stdlib | v1.24.6 | 1.25.9, 1.26.2
+usr/local/bin/gosu | MEDIUM | CVE-2026-32288 | stdlib | v1.24.6 | 1.25.9, 1.26.2
+usr/local/bin/gosu | MEDIUM | CVE-2026-32289 | stdlib | v1.24.6 | 1.25.9, 1.26.2
+usr/local/bin/gosu | MEDIUM | CVE-2026-33818 | stdlib | v1.24.6 | 1.25.13, 1.26.6, 1.27.0-rc.3
+usr/local/bin/gosu | MEDIUM | CVE-2026-39823 | stdlib | v1.24.6 | 1.25.10, 1.26.3
+usr/local/bin/gosu | MEDIUM | CVE-2026-39825 | stdlib | v1.24.6 | 1.25.10, 1.26.3
+usr/local/bin/gosu | MEDIUM | CVE-2026-39826 | stdlib | v1.24.6 | 1.25.10, 1.26.3
+usr/local/bin/gosu | MEDIUM | CVE-2026-42505 | stdlib | v1.24.6 | 1.25.12, 1.26.5, 1.27.0-rc.2
+usr/local/bin/gosu | MEDIUM | CVE-2026-42507 | stdlib | v1.24.6 | 1.25.11, 1.26.4
+usr/local/bin/gosu | MEDIUM | CVE-2026-56866 | stdlib | v1.24.6 | 1.26.9, 1.27.2
+usr/local/bin/gosu | MEDIUM | CVE-2026-78659 | stdlib | v1.24.6 | 1.26.9, 1.27.2
+usr/local/bin/gosu | MEDIUM | CVE-2026-78660 | stdlib | v1.24.6 | 1.26.9, 1.27.2
+usr/local/bin/gosu | MEDIUM | CVE-2026-78663 | stdlib | v1.24.6 | 1.26.9, 1.27.2
+usr/local/bin/gosu | MEDIUM | CVE-2026-94439 | stdlib | v1.24.6 | 1.26.9, 1.27.2
+usr/local/bin/gosu | MEDIUM | CVE-2026-94440 | stdlib | v1.24.6 | 1.26.9, 1.27.2
+usr/local/bin/gosu | MEDIUM | CVE-2026-94448 | stdlib | v1.24.6 | 1.26.9, 1.27.2
+usr/local/bin/gosu | MEDIUM | CVE-2026-97030 | stdlib | v1.24.6 | 1.26.9, 1.27.2
+usr/local/bin/gosu | MEDIUM | CVE-2026-97032 | stdlib | v1.24.6 | 1.26.9, 1.27.2
+usr/local/bin/gosu | MEDIUM | CVE-2026-97054 | stdlib | v1.24.6 | 1.26.11, 1.27.4
+usr/local/bin/gosu | LOW | CVE-2025-58186 | stdlib | v1.24.6 | 1.24.8, 1.25.2
+usr/local/bin/gosu | LOW | CVE-2026-27139 | stdlib | v1.24.6 | 1.25.8, 1.26.1
+usr/local/bin/gosu | LOW | CVE-2026-56857 | stdlib | v1.24.6 | 1.26.9, 1.27.2
+
+=== CONSOLIDATED R4 ===
+CRITICAL  | 8 -> 1
+HIGH      | 237 -> 26
+MEDIUM    | 261 -> 39
+LOW       | 176 -> 3
+UNKNOWN   | 8 -> 2
+TOTAL: 690 -> 71
+REDUCTION: 89.71%
+SECURITY-GATE: REVIEW-REQUIRED
+R4-COMPARISON-COMPLETE

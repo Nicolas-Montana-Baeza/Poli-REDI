@@ -1,0 +1,3 @@
+FROM localhost/poliredi-postgres:upstream-d3a
+
+RUN apk upgrade --no-cache

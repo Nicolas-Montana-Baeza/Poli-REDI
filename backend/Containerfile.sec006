@@ -25,8 +25,8 @@ FROM docker.io/library/alpine:3.22 AS runtime
 
 RUN apk upgrade --no-cache
 RUN apk add --no-cache ca-certificates tzdata \
-    && addgroup -S poliredi \
-    && adduser -S -G poliredi poliredi
+    && addgroup -S -g 102 poliredi \
+    && adduser -S -u 101 -G poliredi poliredi
 
 WORKDIR /app
 USER poliredi

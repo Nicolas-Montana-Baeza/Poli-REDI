@@ -1,0 +1,9 @@
+FROM localhost/poliredi-mvp4-caddy:security-r6
+
+USER 0
+
+COPY caddy /usr/bin/caddy
+
+RUN chmod 0755 /usr/bin/caddy
+
+USER 1000:1000

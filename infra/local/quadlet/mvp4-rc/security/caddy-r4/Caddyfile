@@ -1,0 +1,21 @@
+{
+    admin off
+    auto_https off
+}
+
+:8080 {
+    encode gzip
+
+    @api path /api /api/*
+
+    handle @api {
+        reverse_proxy poliredi-api:3000
+    }
+
+    handle {
+        root * /srv
+        try_files {path} /index.html
+        header Cache-Control "no-cache"
+        file_server
+    }
+}

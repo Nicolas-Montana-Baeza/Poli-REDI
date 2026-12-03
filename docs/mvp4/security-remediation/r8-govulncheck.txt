@@ -1,0 +1,37 @@
+
+=== CADDY-SOURCE ===
+CONFIG: {"protocol_version": "v1.0.0", "scanner_name": "govulncheck", "scanner_version": "v1.10.0", "db": "https://vuln.go.dev", "db_last_modified": "2026-11-24T15:56:00Z", "go_version": "go1.27.4", "scan_level": "symbol", "scan_mode": "source"}
+UNIQUE-ADVISORIES: 0
+GO-2026-6865-NOT-DETECTED
+
+=== CADDY-BINARY ===
+CONFIG: {"protocol_version": "v1.0.0", "scanner_name": "govulncheck", "scanner_version": "v1.10.0", "db": "https://vuln.go.dev", "db_last_modified": "2026-11-24T15:56:00Z", "scan_level": "symbol", "scan_mode": "binary"}
+UNIQUE-ADVISORIES: 0
+GO-2026-6865-NOT-DETECTED
+
+=== API-BINARY ===
+CONFIG: {"protocol_version": "v1.0.0", "scanner_name": "govulncheck", "scanner_version": "v1.10.0", "db": "https://vuln.go.dev", "db_last_modified": "2026-11-24T15:56:00Z", "scan_level": "symbol", "scan_mode": "binary"}
+GO-2026-4950 |
+GO-2026-6865 | CVE-2026-116591,GHSA-fpmh-frq8-7rj8
+GO-2026-6888 | CVE-2026-111497,GHSA-c9gr-gmg4-2vqv
+UNIQUE-ADVISORIES: 3
+GO-2026-6865-DETECTED
+
+=== EXECUTOR-BINARY ===
+CONFIG: {"protocol_version": "v1.0.0", "scanner_name": "govulncheck", "scanner_version": "v1.10.0", "db": "https://vuln.go.dev", "db_last_modified": "2026-11-24T15:56:00Z", "scan_level": "symbol", "scan_mode": "binary"}
+UNIQUE-ADVISORIES: 0
+GO-2026-6865-NOT-DETECTED
+
+=== HOUSEKEEPING-BINARY ===
+CONFIG: {"protocol_version": "v1.0.0", "scanner_name": "govulncheck", "scanner_version": "v1.10.0", "db": "https://vuln.go.dev", "db_last_modified": "2026-11-24T15:56:00Z", "scan_level": "symbol", "scan_mode": "binary"}
+UNIQUE-ADVISORIES: 0
+GO-2026-6865-NOT-DETECTED
+
+=== POSTGRES-BINARY ===
+CONFIG: {"protocol_version": "v1.0.0", "scanner_name": "govulncheck", "scanner_version": "v1.10.0", "db": "https://vuln.go.dev", "db_last_modified": "2026-11-24T15:56:00Z", "scan_level": "symbol", "scan_mode": "binary"}
+UNIQUE-ADVISORIES: 0
+GO-2026-6865-NOT-DETECTED
+
+=== GLOBAL GOVULNCHECK ===
+ANALYSIS-COMPLETE
+CADDY-TARGET-NOT-DETECTED

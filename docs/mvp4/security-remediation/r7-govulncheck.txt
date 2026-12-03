@@ -1,0 +1,31 @@
+
+=== GOVULNCHECK SOURCE ===
+EXIT-CODE: 0
+CONFIG: {"protocol_version": "v1.0.0", "scanner_name": "govulncheck", "scanner_version": "v1.10.0", "db": "https://vuln.go.dev", "db_last_modified": "2026-11-24T15:56:00Z", "go_version": "go1.27.4", "scan_level": "symbol", "scan_mode": "source"}
+GO-2026-6865 | CVE-2026-116591,GHSA-fpmh-frq8-7rj8 | github.com/klauspost/compress |  |  | frames=1
+GO-2026-6865 | CVE-2026-116591,GHSA-fpmh-frq8-7rj8 | github.com/klauspost/compress | github.com/klauspost/compress/huff0 |  | frames=1
+GO-2026-6865 | CVE-2026-116591,GHSA-fpmh-frq8-7rj8 | github.com/klauspost/compress | github.com/klauspost/compress/fse |  | frames=1
+GO-2026-6865 | CVE-2026-116591,GHSA-fpmh-frq8-7rj8 | github.com/klauspost/compress | github.com/klauspost/compress/fse | Compress | frames=13
+GO-2026-6865 | CVE-2026-116591,GHSA-fpmh-frq8-7rj8 | github.com/klauspost/compress | github.com/klauspost/compress/huff0 | Compress4X | frames=10
+GO-2026-6865 | CVE-2026-116591,GHSA-fpmh-frq8-7rj8 | github.com/klauspost/compress | github.com/klauspost/compress/fse | Decompress | frames=11
+GO-2026-6865 | CVE-2026-116591,GHSA-fpmh-frq8-7rj8 | github.com/klauspost/compress | github.com/klauspost/compress/huff0 | ReadTable | frames=10
+GO-2026-6865 | CVE-2026-116591,GHSA-fpmh-frq8-7rj8 | github.com/klauspost/compress | github.com/klauspost/compress/huff0 | Compress1X | frames=10
+FINDING-RECORDS: 8
+UNIQUE-ADVISORIES: 1
+MANUAL-REVIEW-REQUIRED
+
+=== GOVULNCHECK BINARY ===
+EXIT-CODE: 0
+CONFIG: {"protocol_version": "v1.0.0", "scanner_name": "govulncheck", "scanner_version": "v1.10.0", "db": "https://vuln.go.dev", "db_last_modified": "2026-11-24T15:56:00Z", "scan_level": "symbol", "scan_mode": "binary"}
+GO-2026-6865 | CVE-2026-116591,GHSA-fpmh-frq8-7rj8 | github.com/klauspost/compress |  |  | frames=1
+GO-2026-6865 | CVE-2026-116591,GHSA-fpmh-frq8-7rj8 | github.com/klauspost/compress | github.com/klauspost/compress/fse |  | frames=1
+GO-2026-6865 | CVE-2026-116591,GHSA-fpmh-frq8-7rj8 | github.com/klauspost/compress | github.com/klauspost/compress/huff0 |  | frames=1
+GO-2026-6865 | CVE-2026-116591,GHSA-fpmh-frq8-7rj8 | github.com/klauspost/compress | github.com/klauspost/compress/huff0 | ReadTable | frames=1
+GO-2026-6865 | CVE-2026-116591,GHSA-fpmh-frq8-7rj8 | github.com/klauspost/compress | github.com/klauspost/compress/huff0 | AppendTable | frames=1
+GO-2026-6865 | CVE-2026-116591,GHSA-fpmh-frq8-7rj8 | github.com/klauspost/compress | github.com/klauspost/compress/huff0 | Compress4X | frames=1
+GO-2026-6865 | CVE-2026-116591,GHSA-fpmh-frq8-7rj8 | github.com/klauspost/compress | github.com/klauspost/compress/fse | Compress | frames=1
+GO-2026-6865 | CVE-2026-116591,GHSA-fpmh-frq8-7rj8 | github.com/klauspost/compress | github.com/klauspost/compress/fse | Decompress | frames=1
+GO-2026-6865 | CVE-2026-116591,GHSA-fpmh-frq8-7rj8 | github.com/klauspost/compress | github.com/klauspost/compress/huff0 | Compress1X | frames=1
+FINDING-RECORDS: 9
+UNIQUE-ADVISORIES: 1
+MANUAL-REVIEW-REQUIRED

@@ -1,0 +1,22 @@
+=== GLOBAL CANDIDATE R7 ===
+api             | 99 -> 0
+executor        | 96 -> 0
+housekeeping    | 96 -> 0
+postgres        | 159 -> 0
+caddy           | 240 -> 3
+CRITICAL  | 8 -> 0
+HIGH      | 237 -> 1
+MEDIUM    | 261 -> 2
+LOW       | 176 -> 0
+UNKNOWN   | 8 -> 0
+TOTAL: 690 -> 3
+REDUCTION: 99.57%
+
+=== CADDY R6 -> R7 ===
+7 -> 3
+
+=== REMAINING FINDINGS ===
+HIGH | CVE-2026-116587 | github.com/go-jose/go-jose/v3 | v3.0.5 | NO-FIX
+MEDIUM | CVE-2026-116585 | github.com/go-jose/go-jose/v3 | v3.0.5 | NO-FIX
+MEDIUM | CVE-2026-116586 | github.com/go-jose/go-jose/v3 | v3.0.5 | NO-FIX
+SECURITY-GATE: REVIEW-REQUIRED

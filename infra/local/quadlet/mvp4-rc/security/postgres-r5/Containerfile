@@ -1,0 +1,7 @@
+FROM localhost/poliredi-postgres:security-r4
+
+COPY gosu /usr/local/bin/gosu
+
+RUN chmod 0755 /usr/local/bin/gosu \
+    && gosu --version \
+    && gosu nobody true
