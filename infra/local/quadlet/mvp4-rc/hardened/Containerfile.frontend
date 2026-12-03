@@ -1,0 +1,12 @@
+FROM localhost/poliredi-mvp4-caddy:security-r8
+
+USER 0
+
+RUN rm -rf /srv && mkdir -p /srv
+
+COPY dist/ /srv/
+
+RUN find /srv -type d -exec chmod 0755 {} + \
+    && find /srv -type f -exec chmod 0644 {} +
+
+USER 1000:1000

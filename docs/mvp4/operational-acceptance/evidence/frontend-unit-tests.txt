@@ -1,0 +1,56 @@
+
+> poli-redi@0.0.0 test
+> node --test src/utils/businessTime.test.js src/utils/reservationRules.test.js src/utils/availabilityRules.test.js src/utils/reservationFocus.test.js src/utils/reservationTime.test.js src/config/appScope.test.js src/utils/policyAdministration.test.js src/utils/reportMetrics.test.js
+
+✔ usa MVP1 como alcance seguro por defecto (3.116172ms)
+✔ reconoce MVP2 de forma explicita (5.60269ms)
+✔ reconoce MVP3 de forma explicita (0.457767ms)
+✔ reconoce FULL de forma explicita (0.54166ms)
+✔ MVP1 mantiene deshabilitadas las funciones posteriores (2.812594ms)
+✔ MVP2 habilita reservas grupales y workshops institucionales (0.417069ms)
+✔ MVP3 hereda MVP2 y habilita su superficie administrativa (0.385671ms)
+✔ FULL habilita todas las funcionalidades (0.447067ms)
+✔ calcula un rango diario semiabierto sin depender de DST (6.29754ms)
+✔ aplica la ventana reservable como limite exclusivo (0.504164ms)
+✔ filtra recursos inactivos, informativos o fuera de politica (0.848938ms)
+✔ BACK-020: elegibilidad operativa (0.625755ms)
+✔ OPEN_USE permite uso ajeno pero no bloqueos ni solape propio (2.134244ms)
+✔ OPEN_USE respeta la ocupación institucional programada (0.741646ms)
+✔ RESERVABLE bloquea una reserva ajena del mismo recurso (0.721447ms)
+✔ interpreta una hora sin offset como America/Santiago (3.259862ms)
+✔ respeta un offset explicito y muestra la hora de Santiago (0.585758ms)
+✔ clasifica correctamente un instante UTC cercano a medianoche (0.368273ms)
+✔ normaliza duraciones sin duplicados (4.786151ms)
+✔ rechaza duraciones vacías o inválidas (2.150143ms)
+✔ construye un payload válido completo (1.649879ms)
+✔ rechaza mínimos superiores a capacidad (0.641953ms)
+✔ rechaza recursos OPEN_USE como grupales (0.68555ms)
+✔ rechaza jornadas inválidas (0.580458ms)
+✔ detecta cambios por recurso sin modificar el original (0.999427ms)
+✔ no detecta cambios cuando los datos son equivalentes (0.673751ms)
+✔ excluye reservas finalizadas y estados terminales (7.278068ms)
+✔ conserva la precisión de las duraciones (0.425969ms)
+✔ utiliza la hora de Santiago y no la hora del navegador (0.41107ms)
+✔ no limita el total de recursos a los ocho mostrados (1.716975ms)
+✔ excluye fechas y duraciones inválidas (0.55436ms)
+✔ usa desplazamiento suave cuando no se solicita reducir movimiento (2.701303ms)
+✔ respeta la preferencia de reducir movimiento (0.459366ms)
+✔ centra y enfoca el bloque de reserva (1.826967ms)
+✔ no intenta enfocar cuando no existe bloque (2.354828ms)
+✔ acepta los limites validos de la jornada (13.809992ms)
+✔ rechaza horas fuera de jornada o fuera del paso (0.610656ms)
+✔ acepta inicios en cada cuarto de hora (0.596057ms)
+✔ rechaza duraciones manipuladas y cierres excedidos (0.497963ms)
+✔ calcula la ultima hora segun duracion (0.514662ms)
+✔ ajusta los clics de la linea de tiempo a intervalos de 15 minutos (0.530461ms)
+✔ aplica duraciones y jornada de la politica vigente (0.584757ms)
+✔ explica la cancelación por mínimo no alcanzado (2.155043ms)
+✔ no inventa un motivo cuando no corresponde (0.346074ms)
+ℹ tests 44
+ℹ suites 0
+ℹ pass 44
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 426.535945

@@ -1,0 +1,11 @@
+=== CADDY ACTIVE CONFIGURATION ===
+Configured apps: ['http']
+Admin disabled: True
+Listeners: [':8080']
+Automatic HTTPS: {'disable': True}
+HTTP handlers: ['encode', 'file_server', 'headers', 'reverse_proxy', 'rewrite', 'subroute', 'vars']
+Matcher types: ['file', 'path']
+Upstreams: ['poliredi-api:3000']
+Explicit PKI app: False
+Explicit TLS app: False
+CADDY-CONFIGURATION-CONTRACT-PASS

@@ -1,0 +1,6 @@
+[Unit]
+Description=Poli-REDI RC red dedicada
+
+[Network]
+NetworkName=poliredi-mvp4-sec-rc-edge
+Driver=bridge

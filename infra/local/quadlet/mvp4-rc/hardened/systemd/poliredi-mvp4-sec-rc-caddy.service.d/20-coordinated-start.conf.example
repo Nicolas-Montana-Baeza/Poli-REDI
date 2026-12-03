@@ -1,0 +1,5 @@
+[Unit]
+PartOf=poliredi-mvp4-sec-rc.target
+
+[Service]
+ExecStartPre=%h/.config/poli-redi-mvp4-sec-rc/operations/wait-ready.sh api

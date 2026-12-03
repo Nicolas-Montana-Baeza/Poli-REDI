@@ -1,0 +1,17 @@
+{
+  "oci_total": 3,
+  "oci_severity": {
+    "HIGH": 1,
+    "MEDIUM": 2
+  },
+  "oci_fixable": 0,
+  "frontend_npm": {
+    "info": 0,
+    "low": 0,
+    "moderate": 0,
+    "high": 0,
+    "critical": 0,
+    "total": 0
+  },
+  "deployment_authorized": false
+}

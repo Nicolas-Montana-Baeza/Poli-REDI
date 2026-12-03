@@ -1,0 +1,13 @@
+[Unit]
+Description=Poli-REDI hardened RC reservation housekeeping
+Requires=poliredi-mvp4-sec-rc-db.service
+After=poliredi-mvp4-sec-rc-db.service
+PartOf=poliredi-mvp4-sec-rc.target
+
+[Service]
+Type=oneshot
+TimeoutStartSec=60
+ExecStartPre=%h/.config/poli-redi-mvp4-sec-rc/operations/wait-ready.sh db
+ExecStart=/usr/bin/podman run --rm --pull=never --pod poliredi-mvp4-sec-rc --name poliredi-mvp4-sec-rc-housekeeping-run --read-only --cap-drop all --security-opt no-new-privileges --secret poliredi-mvp4-rc-api-url,type=env,target=DATABASE_URL --secret poliredi-mvp4-rc-ca,target=ca.crt,mode=0444 --env RESERVATION_HOUSEKEEPING_ENABLED=true --env MVP_SCOPE=mvp3 --env APP_TIMEZONE=America/Santiago localhost/poliredi-sec006-housekeeping:security-r9
+StandardOutput=append:%h/.config/poli-redi-mvp4-sec-rc/logs/housekeeping.log
+StandardError=inherit

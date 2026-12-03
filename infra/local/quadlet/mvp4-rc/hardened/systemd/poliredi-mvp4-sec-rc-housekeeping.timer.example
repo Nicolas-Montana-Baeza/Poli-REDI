@@ -1,0 +1,9 @@
+[Unit]
+Description=Poli-REDI hardened RC housekeeping timer
+PartOf=poliredi-mvp4-sec-rc.target
+
+[Timer]
+OnActiveSec=5s
+OnUnitActiveSec=60s
+AccuracySec=1s
+Unit=poliredi-mvp4-sec-rc-housekeeping.service

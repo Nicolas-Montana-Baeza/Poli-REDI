@@ -1,0 +1,84 @@
+
+SBOM: api.cdx.json
+Components: 44
+Without license metadata: 26
+Apache-2.0 2
+BSD-2-Clause 1
+GPL-2.0-only 8
+GPL-2.0-or-later 1
+MIT 6
+MPL-2.0 2
+Public-Domain 1
+Zlib 1
+
+SBOM: caddy.cdx.json
+Components: 196
+Without license metadata: 164
+Apache-2.0 2
+BSD-2-Clause 1
+BSD-3-Clause 6
+Domain 1
+GPL-2.0-only 13
+GPL-2.0-or-later 4
+LGPL-3.0-or-later 2
+MIT 10
+MPL-2.0 2
+Public 1
+Zlib 1
+curl 2
+
+SBOM: executor.cdx.json
+Components: 32
+Without license metadata: 14
+Apache-2.0 2
+BSD-2-Clause 1
+GPL-2.0-only 8
+GPL-2.0-or-later 1
+MIT 6
+MPL-2.0 2
+Public-Domain 1
+Zlib 1
+
+SBOM: frontend.cdx.json
+Components: 80
+Without license metadata: 0
+BSD-3-Clause 1
+ISC 1
+MIT 78
+
+SBOM: housekeeping.cdx.json
+Components: 28
+Without license metadata: 10
+Apache-2.0 2
+BSD-2-Clause 1
+GPL-2.0-only 8
+GPL-2.0-or-later 1
+MIT 6
+MPL-2.0 2
+Public-Domain 1
+Zlib 1
+
+SBOM: postgres.cdx.json
+Components: 51
+Without license metadata: 7
+0BSD 1
+Apache-2.0 3
+BSD-2-Clause 2
+BSD-3-Clause 6
+BSD-3-Clause-Attribution 1
+BSD-4-Clause 1
+GPL-2.0-only 8
+GPL-2.0-or-later 9
+GPL-3.0-or-later 3
+ICU 2
+LGPL-2.0-or-later 2
+LGPL-2.1-or-later 3
+MIT 11
+MPL-2.0 1
+OLDAP-2.8 1
+Public-Domain 2
+X-11 3
+Zlib 1
+
+LICENSE-INVENTORY-PASS
+LICENSE-COMPLIANCE: REVIEW REQUIRED

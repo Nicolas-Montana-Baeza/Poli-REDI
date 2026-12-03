@@ -1,0 +1,2 @@
+poliredi_admin_executor_login|t|TLSv1.3|1
+poliredi_app|t|TLSv1.3|1

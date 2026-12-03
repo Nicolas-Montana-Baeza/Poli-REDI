@@ -1,0 +1,26 @@
+[
+  {
+    "component": "caddy",
+    "severity": "HIGH",
+    "id": "CVE-2026-116587",
+    "package": "github.com/go-jose/go-jose/v3",
+    "installed": "v3.0.5",
+    "fixed": "NO-FIX"
+  },
+  {
+    "component": "caddy",
+    "severity": "MEDIUM",
+    "id": "CVE-2026-116585",
+    "package": "github.com/go-jose/go-jose/v3",
+    "installed": "v3.0.5",
+    "fixed": "NO-FIX"
+  },
+  {
+    "component": "caddy",
+    "severity": "MEDIUM",
+    "id": "CVE-2026-116586",
+    "package": "github.com/go-jose/go-jose/v3",
+    "installed": "v3.0.5",
+    "fixed": "NO-FIX"
+  }
+]

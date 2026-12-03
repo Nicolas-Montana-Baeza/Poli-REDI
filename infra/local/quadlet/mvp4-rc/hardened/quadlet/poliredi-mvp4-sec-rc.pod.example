@@ -1,0 +1,8 @@
+[Unit]
+Description=Poli-REDI MVP4 Release Candidate
+
+[Pod]
+Network=poliredi-mvp4-sec-rc-edge.network
+NetworkAlias=poliredi-api
+PodName=poliredi-mvp4-sec-rc
+PublishPort=127.0.0.1:18086:3000

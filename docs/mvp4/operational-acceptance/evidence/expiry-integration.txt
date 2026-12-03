@@ -1,0 +1,72 @@
+=== DISPLAY-001: crear PostgreSQL 16 efímero exclusivo ===
+=== DISPLAY-001: insertar cuatro casos sintéticos en la base exclusiva ===
+BEGIN
+SET
+CREATE TABLE
+INSERT 0 1
+GRANT
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+INSERT 0 1
+COMMIT
+=== DISPLAY-001: ejecutar HTTP in-process contra PG16 exclusivo y read-only ===
+go: downloading github.com/gofiber/fiber/v2 v2.52.14
+go: downloading github.com/jackc/pgx/v5 v5.13.0
+go: downloading golang.org/x/text v0.41.0
+go: downloading github.com/jackc/puddle/v2 v2.2.3
+go: downloading golang.org/x/sync v0.22.0
+go: downloading github.com/valyala/fasthttp v1.70.0
+go: downloading golang.org/x/sys v0.47.0
+go: downloading github.com/klauspost/compress v1.20.2
+go: downloading github.com/andybalholm/brotli v1.2.7
+=== RUN   TestDISPLAY001EphemeralPostgresHTTP
+2026/12/03 13:19:00 Autenticacion local de desarrollo habilitada
+    display001_pg16_ephemeral_integration_test.go:145: T2C-CATALOG-PASS
+    display001_pg16_ephemeral_integration_test.go:195: T2C-DEADLINE-PASS: antes
+    display001_pg16_ephemeral_integration_test.go:195: T2C-DEADLINE-PASS: limite exacto
+    display001_pg16_ephemeral_integration_test.go:195: T2C-DEADLINE-PASS: despues
+    display001_pg16_ephemeral_integration_test.go:208: T2C-READONLY-PASS
+    display001_pg16_ephemeral_integration_test.go:209: DISPLAY001-PG16-DATE-NAVIGATION-PASS
+    display001_pg16_ephemeral_integration_test.go:210: DISPLAY001-PG16-HTTP-PRIVACY-READONLY-PASS
+2026/12/03 13:19:00 Autenticacion local de desarrollo habilitada
+--- PASS: TestDISPLAY001EphemeralPostgresHTTP (0.08s)
+PASS
+ok  	poli-redi-api/internal/routes	0.083s
+=== HOUSEKEEPING: habilitar escrituras solo en laboratorio ===
+ALTER ROLE
+=== RUN   TestHousekeepingEphemeral
+    main_integration_test.go:70: HOUSEKEEPING-antes-PASS
+    main_integration_test.go:70: HOUSEKEEPING-limite-PASS
+    main_integration_test.go:70: HOUSEKEEPING-despues-PASS
+    main_integration_test.go:70: HOUSEKEEPING-repeticion-PASS
+    main_integration_test.go:96: HOUSEKEEPING-PERSISTENCE-NOTIFICATION-PASS
+--- PASS: TestHousekeepingEphemeral (0.07s)
+PASS
+ok  	poli-redi-api/cmd/reservationhousekeeping	0.075s
+=== HOUSEKEEPING R9: PRUEBA OCI POSITIVA ===
+BEGIN
+INSERT 0 1
+INSERT 0 1
+COMMIT
+SYNTHETIC-EXPIRED-RESERVATION-PASS
+2026/12/03 16:19:03 HOUSEKEEPING-PASS cancelled=1
+2026/12/03 16:19:04 HOUSEKEEPING-PASS cancelled=0
+HOUSEKEEPING-R9-OCI-CANCELLATION-PASS
+HOUSEKEEPING-R9-OCI-IDEMPOTENCE-PASS
+HOUSEKEEPING-R9-OCI-NOTIFICATION-PASS
+POLIREDI-DISPLAY001-PG16-EPHEMERAL-PRIVACY-PASS
+El contenedor, volumen y archivo de prueba temporales se eliminan al salir.
