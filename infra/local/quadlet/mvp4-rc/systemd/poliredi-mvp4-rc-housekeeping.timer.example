@@ -1,0 +1,11 @@
+[Unit]
+Description=Poli-REDI RC mantenimiento cada 60 segundos
+
+[Timer]
+OnActiveSec=5s
+OnUnitActiveSec=60s
+AccuracySec=1s
+Unit=poliredi-mvp4-rc-housekeeping.service
+
+[Install]
+WantedBy=timers.target

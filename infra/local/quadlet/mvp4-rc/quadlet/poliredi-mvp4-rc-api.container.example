@@ -1,0 +1,23 @@
+[Unit]
+Description=Poli-REDI RC API
+Requires=poliredi-mvp4-rc-db.service poliredi-mvp4-rc-executor.service
+After=poliredi-mvp4-rc-db.service poliredi-mvp4-rc-executor.service
+
+[Container]
+ContainerName=poliredi-mvp4-rc-api
+Image=localhost/poliredi-sec006-api:mvp4-ec4479f
+Pull=never
+Pod=poliredi-mvp4-rc.pod
+StartWithPod=false
+ReadOnly=true
+NoNewPrivileges=true
+DropCapability=all
+EnvironmentFile=@RC_ROOT@/private/api.env
+Secret=poliredi-mvp4-rc-api-url,type=env,target=DATABASE_URL
+Secret=poliredi-mvp4-rc-obo,type=env,target=SEC006_OBO_CLIENT_SECRET
+Secret=poliredi-mvp4-rc-ca,target=ca.crt,mode=0444
+
+[Service]
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=90

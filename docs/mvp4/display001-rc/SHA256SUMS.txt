@@ -1,0 +1,12 @@
+349c5e606a6099d1c866461a8fbcd9fc63ac5d409736153a6d3a071728943cdc  docs/mvp4/display001-rc/evidencia-operativa.txt
+3a31ac8c52dcc59a52251e6ba0294eb66cd707ad493696aae3471eed51770b52  docs/mvp4/display001-rc/oci-manifest.txt
+4fbf9ad6e517752797f5e34f7bc6cc3233e039e985ed89c208056e7300d3f65e  docs/mvp4/display001-rc/README.md
+c4386876fd22844b3d628e011b4d113cc1458e360cab20007e99a1a13f8d0ece  infra/local/quadlet/mvp4-rc/caddy/Caddyfile
+9e415d9dd8d223d67426d632bb5ebb7932f3e092fb211b1bfe25f038cbe71db3  infra/local/quadlet/mvp4-rc/caddy/Containerfile
+2710994b68dd1bc8bceccd756d4c6a07e4eec0bd85d78d508bc86179820bfc9b  infra/local/quadlet/mvp4-rc/quadlet/poliredi-mvp4-rc-api.container.example
+1e2e6495282371934b7c69f53d00ecac05555fc46a7daa3d6737749aad0b22cc  infra/local/quadlet/mvp4-rc/quadlet/poliredi-mvp4-rc-caddy.container.example
+2e695ebb40d6e94cab12e93806d5b52166c445a7f08a973e90685009237df4bc  infra/local/quadlet/mvp4-rc/quadlet/poliredi-mvp4-rc-db.container.example
+04a10076cd2ad91761d62131cea5eca243a93f53119a2c925e5e2b979bc87ed1  infra/local/quadlet/mvp4-rc/quadlet/poliredi-mvp4-rc-executor.container.example
+fdf1e11f931dcb163bde3205837dd16a75bd7266d24bc4181b3d8b37b2e21ba0  infra/local/quadlet/mvp4-rc/quadlet/poliredi-mvp4-rc.pod.example
+6d589985fe3defa3f4e3d37927c3132c15a2f3101794cdf5973cd2fd65427209  infra/local/quadlet/mvp4-rc/systemd/poliredi-mvp4-rc-housekeeping.service.example
+8348cbeb3f94e270817e368ccc25895c3c4f689c6414d112816de0448d8d6a48  infra/local/quadlet/mvp4-rc/systemd/poliredi-mvp4-rc-housekeeping.timer.example

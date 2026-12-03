@@ -1,0 +1,9 @@
+[Unit]
+Description=Poli-REDI RC housekeeping OCI
+Requires=poliredi-mvp4-rc-db.service
+After=poliredi-mvp4-rc-db.service
+
+[Service]
+Type=oneshot
+ExecStart=@PODMAN_BIN@ run --rm --pull=never --pod poliredi-mvp4-rc --name poliredi-mvp4-rc-housekeeping-run --read-only --cap-drop all --security-opt no-new-privileges --secret poliredi-mvp4-rc-api-url,type=env,target=DATABASE_URL --secret poliredi-mvp4-rc-ca,target=ca.crt,mode=0444 --env RESERVATION_HOUSEKEEPING_ENABLED=true --env MVP_SCOPE=mvp3 --env APP_TIMEZONE=America/Santiago localhost/poliredi-sec006-housekeeping:mvp4-ec4479f
+TimeoutStartSec=60

@@ -1,0 +1,24 @@
+[Unit]
+Description=Poli-REDI RC SEC006 AdminExecutor
+Requires=poliredi-mvp4-rc-db.service
+After=poliredi-mvp4-rc-db.service
+
+[Container]
+ContainerName=poliredi-mvp4-rc-executor
+Image=localhost/poliredi-sec006-executor:mvp4-ec4479f
+Pull=never
+Pod=poliredi-mvp4-rc.pod
+StartWithPod=false
+ReadOnly=true
+NoNewPrivileges=true
+DropCapability=all
+EnvironmentFile=@RC_ROOT@/private/executor.env
+Secret=poliredi-mvp4-rc-executor-url,type=env,target=SEC006_EXECUTOR_DATABASE_URL
+Secret=poliredi-mvp4-rc-ca,target=ca.crt,mode=0444
+Secret=poliredi-mvp4-rc-executor-cert,target=executor.crt,mode=0444
+Secret=poliredi-mvp4-rc-executor-key,target=executor.key,uid=100,mode=0400
+
+[Service]
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=90

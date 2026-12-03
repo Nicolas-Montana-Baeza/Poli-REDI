@@ -1,0 +1,27 @@
+2026-12-02T23:06:42-03:00
+Revision:
+979c1f9bdd278723a5d274933d43210dc2ba9a84
+Servicios:
+poliredi-mvp4-rc-pod.service: active
+poliredi-mvp4-rc-db.service: active
+poliredi-mvp4-rc-api.service: active
+poliredi-mvp4-rc-executor.service: active
+poliredi-mvp4-rc-caddy.service: active
+poliredi-mvp4-rc-housekeeping.timer: active
+Health RC:
+{"message":"Poli-REDI API funcionando","status":"ok"}
+Health servidor original:
+{"message":"Poli-REDI API funcionando","status":"ok"}
+Evidencia de ciclos independientes:
+2026/12/03 01:59:46 cancelled=0
+2026/12/03 02:00:47 cancelled=0
+Distinct cycles: 2
+Elapsed seconds: 61.0
+Persistencia antes:
+reservations|25
+resources|9
+users|6
+Persistencia despues:
+reservations|25
+resources|9
+users|6

@@ -1,0 +1,22 @@
+FROM docker.io/library/caddy:2-alpine
+
+USER root
+
+COPY Caddyfile /etc/caddy/Caddyfile
+COPY dist/ /srv/
+
+RUN chmod 0755 /etc/caddy \
+    && chmod 0644 /etc/caddy/Caddyfile \
+    && find /srv -type d -exec chmod 0755 {} \; \
+    && find /srv -type f -exec chmod 0644 {} \;
+
+# Crear un inode nuevo sin capacidades extendidas.
+RUN cat /usr/bin/caddy > /usr/bin/caddy.clean \
+    && chmod 0755 /usr/bin/caddy.clean \
+    && mv -f /usr/bin/caddy.clean /usr/bin/caddy
+
+USER 1000:1000
+
+ENTRYPOINT ["caddy"]
+
+CMD ["run", "--config", "/etc/caddy/Caddyfile", "--adapter", "caddyfile"]

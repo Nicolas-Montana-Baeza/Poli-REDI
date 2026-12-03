@@ -1,0 +1,21 @@
+[Unit]
+Description=Poli-REDI MVP4 RC frontend Caddy
+Requires=poliredi-mvp4-rc-api.service
+After=poliredi-mvp4-rc-api.service
+
+[Container]
+ContainerName=poliredi-mvp4-rc-caddy
+Image=localhost/poliredi-mvp4-caddy:979c1f9-r2
+Pull=never
+Network=slirp4netns:allow_host_loopback=true
+PublishPort=127.0.0.1:15175:8080
+ReadOnly=true
+NoNewPrivileges=true
+DropCapability=all
+Tmpfs=/data:rw,mode=1777
+Tmpfs=/config:rw,mode=1777
+
+[Service]
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=90

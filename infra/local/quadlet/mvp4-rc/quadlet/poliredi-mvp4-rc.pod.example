@@ -1,0 +1,6 @@
+[Unit]
+Description=Poli-REDI MVP4 Release Candidate
+
+[Pod]
+PodName=poliredi-mvp4-rc
+PublishPort=127.0.0.1:18085:3000
