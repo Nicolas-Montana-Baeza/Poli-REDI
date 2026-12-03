@@ -1,0 +1,49 @@
+all modules verified
+=== PRUEBA REP002 ESPECIFICA ===
+go: downloading github.com/gofiber/fiber/v2 v2.52.14
+go: downloading github.com/jackc/pgx/v5 v5.13.0
+go: downloading github.com/MicahParks/keyfunc/v3 v3.8.0
+go: downloading github.com/golang-jwt/jwt/v5 v5.3.1
+go: downloading github.com/MicahParks/jwkset v0.11.0
+go: downloading golang.org/x/time v0.9.0
+go: downloading golang.org/x/text v0.41.0
+go: downloading github.com/jackc/pgservicefile v0.0.0-20240606120523-5a60cdf6a761
+go: downloading github.com/jackc/pgpassfile v1.0.0
+go: downloading github.com/jackc/puddle/v2 v2.2.3
+go: downloading golang.org/x/sync v0.22.0
+go: downloading github.com/mattn/go-isatty v0.0.20
+go: downloading github.com/mattn/go-runewidth v0.0.16
+go: downloading github.com/valyala/bytebufferpool v1.0.0
+go: downloading github.com/valyala/fasthttp v1.70.0
+go: downloading github.com/mattn/go-colorable v0.1.13
+go: downloading github.com/google/uuid v1.6.0
+go: downloading golang.org/x/sys v0.47.0
+go: downloading github.com/rivo/uniseg v0.2.0
+go: downloading github.com/klauspost/compress v1.20.2
+go: downloading github.com/andybalholm/brotli v1.2.7
+=== RUN   TestREP002BridgeNilFailsClosed
+--- PASS: TestREP002BridgeNilFailsClosed (0.00s)
+PASS
+ok  	poli-redi-api/internal/handlers	0.004s
+REP002-FAIL-CLOSED-PASS
+=== REGRESION COMPLETA ===
+go: downloading github.com/joho/godotenv v1.5.1
+ok  	poli-redi-api/cmd	0.138s
+ok  	poli-redi-api/cmd/adminexecutor	0.015s
+?   	poli-redi-api/cmd/reservationhousekeeping	[no test files]
+ok  	poli-redi-api/cmd/sec006migrate	0.059s
+ok  	poli-redi-api/internal/adminbridge	0.039s
+ok  	poli-redi-api/internal/adminexecutor	1.353s
+ok  	poli-redi-api/internal/appscope	0.031s
+ok  	poli-redi-api/internal/businessclock	0.012s
+ok  	poli-redi-api/internal/database	0.007s
+ok  	poli-redi-api/internal/handlers	0.052s
+ok  	poli-redi-api/internal/middleware	0.672s
+ok  	poli-redi-api/internal/models	0.016s
+ok  	poli-redi-api/internal/repositories	0.017s
+ok  	poli-redi-api/internal/reservationrules	0.009s
+ok  	poli-redi-api/internal/routes	0.045s
+ok  	poli-redi-api/internal/schedulingconflicts	0.009s
+ok  	poli-redi-api/internal/services	0.010s
+?   	poli-redi-api/internal/validators	[no test files]
+R9-GO-REGRESSION-PASS

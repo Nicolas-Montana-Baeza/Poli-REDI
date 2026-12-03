@@ -1,0 +1,17 @@
+=== TRIVY ===
+api: 0
+executor: 0
+housekeeping: 0
+TRIVY-TOTAL: 0
+
+=== GOVULNCHECK ===
+{"db": "https://vuln.go.dev", "db_last_modified": "2026-11-24T15:56:00Z", "go_version": "go1.26.11", "protocol_version": "v1.0.0", "scan_level": "symbol", "scan_mode": "source", "scanner_name": "govulncheck", "scanner_version": "v1.10.0"}
+backend-source: 0 advisories
+{"db": "https://vuln.go.dev", "db_last_modified": "2026-11-24T15:56:00Z", "protocol_version": "v1.0.0", "scan_level": "symbol", "scan_mode": "binary", "scanner_name": "govulncheck", "scanner_version": "v1.10.0"}
+api-binary: 0 advisories
+{"db": "https://vuln.go.dev", "db_last_modified": "2026-11-24T15:56:00Z", "protocol_version": "v1.0.0", "scan_level": "symbol", "scan_mode": "binary", "scanner_name": "govulncheck", "scanner_version": "v1.10.0"}
+executor-binary: 0 advisories
+{"db": "https://vuln.go.dev", "db_last_modified": "2026-11-24T15:56:00Z", "protocol_version": "v1.0.0", "scan_level": "symbol", "scan_mode": "binary", "scanner_name": "govulncheck", "scanner_version": "v1.10.0"}
+housekeeping-binary: 0 advisories
+GOVULNCHECK-UNIQUE: 0
+R9-BACKEND-SECURITY-GATE-PASS

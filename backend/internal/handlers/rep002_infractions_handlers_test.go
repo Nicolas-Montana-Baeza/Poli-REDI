@@ -68,7 +68,7 @@ func TestREP002BridgeNilFailsClosed(t *testing.T) {
 	} {
 		req, err := http.NewRequest(
 			method,
-			"/admin/users/1/infractions",
+			"http://localhost/admin/users/1/infractions",
 			nil,
 		)
 		if err != nil {
