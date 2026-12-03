@@ -326,3 +326,169 @@ describe('ADMIN-006 — alcance de recursos sin duplicar configuraciones', () =>
     )
   })
 })
+
+
+describe('HOTFIX-001 — incorporación de instalaciones reservables', () => {
+  beforeEach(() => {
+    mocks.resourcesStore.resources.push(
+      {
+        id: 3,
+        name: 'Gimnasio 1',
+        isActive: true,
+        reservationMode: 'RESERVABLE',
+        capacity: 30
+      },
+      {
+        id: 4,
+        name: 'Prueba',
+        isActive: true,
+        reservationMode: 'RESERVABLE',
+        capacity: 1
+      },
+      {
+        id: 5,
+        name: 'Cancha inactiva',
+        isActive: false,
+        reservationMode: 'RESERVABLE',
+        capacity: 22
+      },
+      {
+        id: 6,
+        name: 'Piscina nueva',
+        isActive: true,
+        reservationMode: 'OPEN_USE',
+        capacity: 20
+      },
+      {
+        id: 7,
+        name: 'Sala administrativa',
+        isActive: true,
+        reservationMode: 'ADMIN_ONLY',
+        capacity: 20
+      }
+    )
+  })
+
+  const include = (name) =>
+    wrapper.get(
+      `input[aria-label="Incluir ${name} en la política"]`
+    )
+
+  const group = (name) =>
+    wrapper.get(
+      `input[aria-label="Confirmación grupal ${name}"]`
+    )
+
+  const openEditor = async () => {
+    await mountView()
+    await click('Crear nueva versión')
+    await click('Continuar a recursos')
+  }
+
+  it('muestra nuevas instalaciones reservables activas sin incluirlas automáticamente', async () => {
+    await openEditor()
+
+    expect(include('Gimnasio 1').element.checked).toBe(false)
+    expect(include('Prueba').element.checked).toBe(false)
+
+    expect(group('Gimnasio 1').element.disabled).toBe(true)
+    expect(group('Gimnasio 1').element.checked).toBe(false)
+
+    for (const name of [
+      'Cancha inactiva',
+      'Piscina nueva',
+      'Sala administrativa'
+    ]) {
+      expect(
+        wrapper.find(
+          `input[aria-label="Incluir ${name} en la política"]`
+        ).exists()
+      ).toBe(false)
+    }
+
+    expect(mocks.publish).not.toHaveBeenCalled()
+  })
+
+  it('incorpora nuevas instalaciones sin activar confirmación grupal', async () => {
+    await openEditor()
+
+    await include('Gimnasio 1').setValue(true)
+    await include('Prueba').setValue(true)
+
+    expect(group('Gimnasio 1').element.disabled).toBe(false)
+    expect(group('Gimnasio 1').element.checked).toBe(false)
+    expect(group('Prueba').element.checked).toBe(false)
+
+    await click('Revisar cambios')
+
+    expect(mocks.publish).not.toHaveBeenCalled()
+
+    await click('Confirmar y publicar nueva versión')
+
+    expect(mocks.publish).toHaveBeenCalledTimes(1)
+
+    expect(mocks.publish).toHaveBeenCalledWith(
+      expect.objectContaining({
+        expectedPolicyId: 17,
+        resourceIds: [1, 2, 3, 4],
+        groupResources: [
+          { resourceId: 1, minimumParticipants: 10 }
+        ]
+      }),
+      expect.any(String)
+    )
+  })
+
+  it('permite configurar un mínimo grupal en una instalación nueva', async () => {
+    await openEditor()
+
+    await include('Gimnasio 1').setValue(true)
+    await group('Gimnasio 1').setValue(true)
+
+    await wrapper.get(
+      'input[aria-label="Mínimo de participantes Gimnasio 1"]'
+    ).setValue('12')
+
+    await click('Revisar cambios')
+    await click('Confirmar y publicar nueva versión')
+
+    expect(mocks.publish).toHaveBeenCalledWith(
+      expect.objectContaining({
+        resourceIds: [1, 2, 3],
+        groupResources: [
+          { resourceId: 1, minimumParticipants: 10 },
+          { resourceId: 3, minimumParticipants: 12 }
+        ]
+      }),
+      expect.any(String)
+    )
+  })
+
+  it('elimina la regla grupal al retirar una instalación nueva del borrador', async () => {
+    await openEditor()
+
+    await include('Gimnasio 1').setValue(true)
+    await group('Gimnasio 1').setValue(true)
+    await include('Gimnasio 1').setValue(false)
+
+    expect(group('Gimnasio 1').element.checked).toBe(false)
+    expect(group('Gimnasio 1').element.disabled).toBe(true)
+
+    await include('Gimnasio 1').setValue(true)
+
+    expect(group('Gimnasio 1').element.checked).toBe(false)
+
+    await click('Revisar cambios')
+    await click('Confirmar y publicar nueva versión')
+
+    expect(mocks.publish).toHaveBeenCalledWith(
+      expect.objectContaining({
+        resourceIds: [1, 2, 3],
+        groupResources: [
+          { resourceId: 1, minimumParticipants: 10 }
+        ]
+      }),
+      expect.any(String)
+    )
+  })
+})

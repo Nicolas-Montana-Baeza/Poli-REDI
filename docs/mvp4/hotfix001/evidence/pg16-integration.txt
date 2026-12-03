@@ -1,0 +1,21 @@
+=== Creando PostgreSQL 16 efimero ===
+=== FIXTURE HOTFIX001 EXCLUSIVO ===
+INSERT 0 2
+INSERT 0 2
+=== INTEGRACION HOTFIX001 ===
+=== RUN   TestHOTFIX001PolicyResourceExpansionPG16
+    hotfix001_pg16_integration_test.go:76: HOTFIX-ISOLATED-FIXTURE-PASS
+    hotfix001_pg16_integration_test.go:269: HOTFIX-EXPAND-RESOURCE-SCOPE-PASS
+    hotfix001_pg16_integration_test.go:276: HOTFIX-NO-AUTOMATIC-GROUP-PASS
+    hotfix001_pg16_integration_test.go:290: HOTFIX-IDEMPOTENCY-PASS
+    hotfix001_pg16_integration_test.go:304: HOTFIX-STALE-VERSION-PASS
+    hotfix001_pg16_integration_test.go:317: HOTFIX-NEW-INDIVIDUAL-RESERVATION-PASS
+    hotfix001_pg16_integration_test.go:348: HOTFIX-CAPACITY-REJECTION-PASS
+    hotfix001_pg16_integration_test.go:398: HOTFIX-EXPLICIT-GROUP-PASS
+    hotfix001_pg16_integration_test.go:408: HOTFIX-NEW-GROUP-RESERVATION-PASS
+    hotfix001_pg16_integration_test.go:417: HOTFIX-HISTORICAL-RESERVATION-SNAPSHOT-PASS
+    hotfix001_pg16_integration_test.go:455: HOTFIX-HISTORICAL-POLICIES-PASS
+    hotfix001_pg16_integration_test.go:456: HOTFIX001-PG16-INTEGRATION-PASS
+--- PASS: TestHOTFIX001PolicyResourceExpansionPG16 (0.34s)
+PASS
+ok  	poli-redi-api/internal/services	0.343s

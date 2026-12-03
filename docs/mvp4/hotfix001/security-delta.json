@@ -1,0 +1,37 @@
+{
+  "candidate": "security-r10-hotfix001",
+  "comparison": "same-frozen-trivy-database",
+  "baseline_findings": 3,
+  "candidate_findings": 3,
+  "new_findings": 0,
+  "removed_findings": 0,
+  "sbom_components": 196,
+  "findings": [
+    {
+      "id": "CVE-2026-116585",
+      "package": "github.com/go-jose/go-jose/v3",
+      "installed_version": "v3.0.5",
+      "severity": "MEDIUM",
+      "fixed_version": "",
+      "instances": 1
+    },
+    {
+      "id": "CVE-2026-116586",
+      "package": "github.com/go-jose/go-jose/v3",
+      "installed_version": "v3.0.5",
+      "severity": "MEDIUM",
+      "fixed_version": "",
+      "instances": 1
+    },
+    {
+      "id": "CVE-2026-116587",
+      "package": "github.com/go-jose/go-jose/v3",
+      "installed_version": "v3.0.5",
+      "severity": "HIGH",
+      "fixed_version": "",
+      "instances": 1
+    }
+  ],
+  "residual_risk_accepted": false,
+  "deployment_authorized": false
+}

@@ -1,0 +1,21 @@
+[Unit]
+Description=Poli-REDI MVP4 RC frontend Caddy
+Requires=poliredi-mvp4-sec-rc-api.service
+After=poliredi-mvp4-sec-rc-api.service
+
+[Container]
+ContainerName=poliredi-mvp4-sec-rc-caddy
+Image=localhost/poliredi-mvp4-caddy:security-r10-hotfix001
+Pull=never
+Network=poliredi-mvp4-sec-rc-edge.network
+PublishPort=127.0.0.1:15176:8080
+ReadOnly=true
+NoNewPrivileges=true
+DropCapability=all
+Tmpfs=/data:rw,mode=1777
+Tmpfs=/config:rw,mode=1777
+
+[Service]
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=90

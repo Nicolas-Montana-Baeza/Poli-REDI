@@ -1,0 +1,16 @@
+HOTFIX-001 - ADMIN-006
+Fecha: 2026-12-03
+Entorno: SEC-RC R10, localhost:15176
+Evidencia: confirmacion manual del operador.
+
+PASS: Seis instalaciones reservables activas visibles.
+PASS: Tres instalaciones previamente incluidas conservadas.
+PASS: Gimnasio 1 incorporable al borrador.
+PASS: Confirmacion grupal desactivada por defecto.
+PASS: Revision muestra el cambio de alcance.
+PASS: Cancelacion conserva la politica vigente.
+PASS: Pantalla informativa funciona correctamente.
+
+Resultado: 7/7.
+Publicacion de politica real: NO AUTORIZADA.
+Cambio de trafico: NO AUTORIZADO.

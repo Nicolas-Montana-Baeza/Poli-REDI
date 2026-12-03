@@ -173,19 +173,46 @@ const groupRule = (id) =>
 const groupConfigurableResources = computed(() =>
   resources.value.filter((resource) =>
     resource.isActive === true &&
-    resource.reservationMode === 'RESERVABLE' &&
-    isAllowed(resource.id)
+    resource.reservationMode === 'RESERVABLE'
   )
 )
 
+const isInCurrentPolicy = (id) =>
+  currentPolicy.value?.resourceIds?.includes(id) === true
+
 const outOfScopeCount = computed(() =>
-  resources.value.filter((resource) =>
+  groupConfigurableResources.value.filter((resource) =>
     !isAllowed(resource.id)
   ).length
 )
 
+const setPolicyResource = (resource, enabled) => {
+  if (
+    !draft.value ||
+    resource.isActive !== true ||
+    resource.reservationMode !== 'RESERVABLE' ||
+    isInCurrentPolicy(resource.id)
+  ) return
+
+  const ids = new Set(draft.value.resourceIds)
+
+  if (enabled) {
+    ids.add(resource.id)
+  } else {
+    ids.delete(resource.id)
+
+    draft.value.groupResources =
+      draft.value.groupResources.filter(
+        (rule) => rule.resourceId !== resource.id
+      )
+  }
+
+  draft.value.resourceIds =
+    [...ids].sort((a, b) => a - b)
+}
+
 const setGroup = (resource, enabled) => {
-  if (!draft.value) return
+  if (!draft.value || !isAllowed(resource.id)) return
 
   draft.value.groupResources = draft.value.groupResources.filter(
     (rule) => rule.resourceId !== resource.id
@@ -681,8 +708,8 @@ onMounted(load)
       >
         <h2>Confirmación grupal por instalación</h2>
         <p class="muted">
-          Configura los mínimos grupales de las instalaciones
-          reservables ya incluidas en la política vigente.
+          Incorpora instalaciones reservables a la nueva política
+          y configura sus mínimos grupales cuando corresponda.
           El modo y el estado se administran en Instalaciones deportivas.
         </p>
 
@@ -693,6 +720,7 @@ onMounted(load)
                 <th>Recurso</th>
 
                 <th>Capacidad</th>
+                <th>Incluir en política</th>
 
                 <th>Grupal</th>
                 <th>Mínimo</th>
@@ -710,6 +738,19 @@ onMounted(load)
 
 
                 <td>{{ resource.capacity ?? 'Sin definir' }}</td>
+
+                <td>
+                  <span v-if="isInCurrentPolicy(resource.id)">
+                    Incluida
+                  </span>
+                  <input
+                    v-else
+                    type="checkbox"
+                    :checked="isAllowed(resource.id)"
+                    :aria-label="`Incluir ${resource.name} en la política`"
+                    @change="setPolicyResource(resource, $event.target.checked)"
+                  />
+                </td>
 
 
 
@@ -755,9 +796,9 @@ onMounted(load)
 
         <p v-if="outOfScopeCount > 0"
           class="state-card warning" role="note">
-          Hay {{ outOfScopeCount }} instalación(es) fuera del alcance
-          de la política vigente. Esta pantalla no las habilita
-          automáticamente; esa simplificación queda pendiente para V2.
+          Hay {{ outOfScopeCount }} instalación(es) reservables
+          pendientes de incorporar al borrador. Selecciona las que
+          deseas incluir en la próxima política.
         </p>
 
         <p class="muted">
