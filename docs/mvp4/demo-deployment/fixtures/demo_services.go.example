@@ -1,0 +1,219 @@
+//go:build integration
+
+package services
+
+import (
+	"context"
+	"net/url"
+	"os"
+	"slices"
+	"testing"
+	"time"
+
+	"poli-redi-api/internal/businessclock"
+	"poli-redi-api/internal/database"
+	"poli-redi-api/internal/models"
+)
+
+func TestDemoR10GenerateReservations(t *testing.T) {
+	nonce := os.Getenv("POLIREDI_DEMO_NONCE")
+
+	if len(nonce) < 16 {
+		t.Fatal("fixture DEMO exclusivo requerido")
+	}
+
+	u, err := url.Parse(os.Getenv("DATABASE_URL"))
+
+	if err != nil ||
+		u.Scheme != "postgres" ||
+		u.Hostname() != "127.0.0.1" ||
+		u.Port() == "" ||
+		u.Path != "/poliredi" {
+		t.Fatal("conexion DEMO no autorizada")
+	}
+
+	if err := database.Connect(); err != nil {
+		t.Fatal(err)
+	}
+
+	defer database.Close()
+
+	ctx, cancel := context.WithTimeout(
+		context.Background(), 60*time.Second,
+	)
+	defer cancel()
+
+	db := database.DB
+
+	var guard string
+
+	if err := db.QueryRowContext(ctx,
+		`SELECT nonce FROM demo_r10_guard`,
+	).Scan(&guard); err != nil || guard != nonce {
+		t.Fatal("guarda DEMO incorrecta")
+	}
+
+	id := func(query string, args ...any) int {
+		t.Helper()
+
+		var result int
+
+		if err := db.QueryRowContext(
+			ctx, query, args...,
+		).Scan(&result); err != nil {
+			t.Fatal(err)
+		}
+
+		return result
+	}
+
+	resourceID := func(name string) int {
+		return id(
+			`SELECT id FROM resources WHERE name=$1`,
+			name,
+		)
+	}
+
+	userID := func(email string) int {
+		return id(
+			`SELECT id FROM users WHERE email=$1`,
+			email,
+		)
+	}
+
+	individual := resourceID("DEMO Sala Individual")
+	outside := resourceID("DEMO Gimnasio Nuevo")
+
+	group := resourceID(
+		"Cancha 1, Centro Deportivo",
+	)
+
+	admin := userID("admin@poliredi.local")
+
+	baseline, err := GetCurrentReservationPolicy()
+
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if slices.Contains(baseline.ResourceIDs, individual) ||
+		slices.Contains(baseline.ResourceIDs, outside) {
+		t.Fatal("recursos nuevos incorporados prematuramente")
+	}
+
+	if !slices.Contains(baseline.ResourceIDs, group) {
+		t.Fatal("Cancha 1 ausente de politica original")
+	}
+
+	rules := append(
+		[]models.PolicyGroupResource{},
+		baseline.GroupResources...,
+	)
+
+	resources := append(
+		[]int{}, baseline.ResourceIDs...,
+	)
+
+	resources = append(resources, individual)
+
+	request := models.PublishReservationPolicyRequest{
+		ExpectedPolicyID:            baseline.ID,
+		ReservableWindowDays:        baseline.ReservableWindowDays,
+		RequestFrequencyDays:        7,
+		ConfirmationDeadlineMinutes: baseline.ConfirmationDeadlineMinutes,
+		MinimumParticipants:         baseline.MinimumParticipants,
+		OpeningMinute:               baseline.OpeningMinute,
+		ClosingMinute:               baseline.ClosingMinute,
+		SlotIntervalMinutes:         baseline.SlotIntervalMinutes,
+		AllowedDurations:            append([]int{}, baseline.AllowedDurations...),
+		ResourceIDs:                 resources,
+		GroupResources:              &rules,
+	}
+
+	policy, replayed, err := PublishReservationPolicy(
+		request,
+		admin,
+		"demo-r10-policy-"+nonce,
+	)
+
+	if err != nil || replayed ||
+		policy.ID == baseline.ID {
+		t.Fatalf("publicacion sintetica: %v", err)
+	}
+
+	if !slices.Contains(policy.ResourceIDs, individual) ||
+		slices.Contains(policy.ResourceIDs, outside) {
+		t.Fatal("alcance DEMO incorrecto")
+	}
+
+	for _, rule := range policy.GroupResources {
+		if rule.ResourceID == individual {
+			t.Fatal("regla grupal automatica")
+		}
+	}
+
+	t.Log("DEMO-VERSIONED-POLICY-PASS")
+
+	t.Log("DEMO-ADMIN006-RESOURCE-OUTSIDE-POLICY-PASS")
+
+	now := businessclock.Now()
+
+	start := time.Date(
+		now.Year(), now.Month(), now.Day(),
+		20, 0, 0, 0,
+		businessclock.Location(),
+	).AddDate(0, 0, 1)
+
+	activity := id(
+		`SELECT id FROM activities WHERE name='Fútbol'`,
+	)
+
+	individualReservation, err := CreateReservation(
+		models.Reservation{
+			UserID: userID(
+				"demo.individual@example.invalid",
+			),
+			ResourceID:      individual,
+			ActivityID:      &activity,
+			StartTime:       start,
+			DurationMinutes: 60,
+		},
+	)
+
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if individualReservation.IsGroupReservation ||
+		individualReservation.PolicyID != policy.ID ||
+		individualReservation.Status !=
+			models.ReservationStatusConfirmed {
+		t.Fatal("reserva individual incorrecta")
+	}
+
+	t.Log("DEMO-INDIVIDUAL-CONFIRMED-PASS")
+
+	groupReservation, err := CreateReservation(
+		models.Reservation{
+			UserID:          userID("usuario@poliredi.local"),
+			ResourceID:      group,
+			ActivityID:      &activity,
+			StartTime:       start,
+			DurationMinutes: 60,
+		},
+	)
+
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if !groupReservation.IsGroupReservation ||
+		groupReservation.PolicyID != policy.ID ||
+		groupReservation.Status !=
+			models.ReservationStatusPending {
+		t.Fatal("reserva grupal incorrecta")
+	}
+
+	t.Log("DEMO-GROUP-PENDING-PASS")
+	t.Log("DEMO-BUSINESS-RULES-PASS")
+}

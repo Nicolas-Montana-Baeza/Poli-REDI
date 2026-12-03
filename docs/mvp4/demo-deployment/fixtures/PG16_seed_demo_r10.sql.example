@@ -1,0 +1,169 @@
+BEGIN;
+
+SET LOCAL TIME ZONE 'America/Santiago';
+
+-- Recursos nuevos: uno sera incorporado mediante
+-- el servicio Go y otro quedara fuera de la politica.
+
+INSERT INTO resources (
+    venue_id,
+    name,
+    type,
+    reservation_mode,
+    capacity,
+    is_active
+)
+SELECT
+    venue_id,
+    fixture.name,
+    'Sala',
+    'RESERVABLE',
+    fixture.capacity,
+    true
+FROM resources
+CROSS JOIN (
+    VALUES
+        ('DEMO Sala Individual', 8),
+        ('DEMO Gimnasio Nuevo', 30)
+) AS fixture(name, capacity)
+WHERE resources.name = 'Cancha 1, Centro Deportivo';
+
+INSERT INTO users (
+    email,
+    full_name,
+    rut,
+    is_admin,
+    is_blocked
+)
+VALUES (
+    'demo.individual@example.invalid',
+    'Participante ficticio DEMO',
+    '20000000-0',
+    false,
+    false
+);
+
+-- Mantencion.
+
+INSERT INTO availability_blocks (
+    resource_id,
+    created_by_user_id,
+    block_type,
+    reason,
+    start_time,
+    end_time,
+    is_active
+)
+SELECT
+    r.id,
+    u.id,
+    'MAINTENANCE',
+    'Mantencion sintetica DEMO',
+    (CURRENT_DATE + 1 + time '12:00')
+        AT TIME ZONE 'America/Santiago',
+    (CURRENT_DATE + 1 + time '13:00')
+        AT TIME ZONE 'America/Santiago',
+    true
+FROM resources r
+CROSS JOIN users u
+WHERE r.name = 'Cancha 2, Centro Deportivo'
+  AND u.email = 'admin@poliredi.local';
+
+-- Unidad institucional sintetica.
+
+INSERT INTO institutional_units (
+    name,
+    code,
+    unit_type
+)
+VALUES (
+    'Unidad Deportiva DEMO',
+    'DEMO-R10',
+    'SPORTS_UNIT'
+);
+
+-- Clase academica.
+
+INSERT INTO institutional_activities (
+    unit_id,
+    resource_id,
+    activity_type,
+    title,
+    status,
+    created_by_user_id
+)
+SELECT
+    unit.id,
+    r.id,
+    'ACADEMIC_CLASS',
+    'Clase de Educacion Fisica DEMO',
+    'SCHEDULED',
+    u.id
+FROM institutional_units unit
+CROSS JOIN resources r
+CROSS JOIN users u
+WHERE unit.code = 'DEMO-R10'
+  AND r.name = 'Cancha 1, Centro Deportivo'
+  AND u.email = 'admin@poliredi.local';
+
+INSERT INTO institutional_activity_schedules (
+    activity_id,
+    schedule_type,
+    specific_date,
+    start_time,
+    end_time
+)
+SELECT
+    id,
+    'SINGLE',
+    CURRENT_DATE + 1,
+    time '10:00',
+    time '11:00'
+FROM institutional_activities
+WHERE title = 'Clase de Educacion Fisica DEMO';
+
+-- Taller deportivo.
+
+INSERT INTO institutional_activities (
+    unit_id,
+    resource_id,
+    activity_type,
+    title,
+    status,
+    created_by_user_id,
+    requires_enrollment,
+    capacity
+)
+SELECT
+    unit.id,
+    r.id,
+    'WORKSHOP',
+    'Taller Deportivo DEMO',
+    'SCHEDULED',
+    u.id,
+    true,
+    20
+FROM institutional_units unit
+CROSS JOIN resources r
+CROSS JOIN users u
+WHERE unit.code = 'DEMO-R10'
+  AND r.name = 'Cancha 2, Centro Deportivo'
+  AND u.email = 'admin@poliredi.local';
+
+INSERT INTO institutional_activity_schedules (
+    activity_id,
+    schedule_type,
+    specific_date,
+    start_time,
+    end_time
+)
+SELECT
+    id,
+    'SINGLE',
+    CURRENT_DATE + 1,
+    time '14:00',
+    time '15:00'
+FROM institutional_activities
+WHERE title = 'Taller Deportivo DEMO';
+
+COMMIT;

@@ -1,0 +1,174 @@
+//go:build integration
+
+package routes
+
+import (
+	"encoding/json"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/gofiber/fiber/v2"
+
+	"poli-redi-api/internal/database"
+)
+
+func TestDemoR10PublicSchedule(t *testing.T) {
+	nonce := os.Getenv("POLIREDI_DEMO_NONCE")
+
+	if len(nonce) < 16 {
+		t.Fatal("fixture DEMO exclusivo requerido")
+	}
+
+	t.Setenv("DISPLAY001_ENABLED", "true")
+	t.Setenv("MVP_SCOPE", "mvp1")
+
+	if err := database.Connect(); err != nil {
+		t.Fatal(err)
+	}
+
+	defer database.Close()
+
+	var guard string
+
+	if err := database.DB.QueryRow(
+		`SELECT nonce FROM demo_r10_guard`,
+	).Scan(&guard); err != nil || guard != nonce {
+		t.Fatal("guarda DEMO incorrecta")
+	}
+
+	loc, err := time.LoadLocation("America/Santiago")
+
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	date := time.Now().In(loc).
+		AddDate(0, 0, 1).
+		Format("2006-01-02")
+
+	app := fiber.New()
+
+	RegisterRoutes(app)
+
+	request := httptest.NewRequest(
+		http.MethodGet,
+		"/api/public/schedule?date="+date,
+		nil,
+	)
+
+	response, err := app.Test(request, 10000)
+
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	defer response.Body.Close()
+
+	body, err := io.ReadAll(response.Body)
+
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if response.StatusCode != 200 {
+		t.Fatalf("HTTP inesperado: %d", response.StatusCode)
+	}
+
+	var data struct {
+		Date     string `json:"date"`
+		TimeZone string `json:"timeZone"`
+
+		Resources []struct {
+			Name string `json:"resourceName"`
+		} `json:"resources"`
+
+		Entries []struct {
+			Kind  string `json:"kind"`
+			Label string `json:"label"`
+		} `json:"entries"`
+	}
+
+	if err := json.Unmarshal(body, &data); err != nil {
+		t.Fatal(err)
+	}
+
+	if data.Date != date ||
+		data.TimeZone != "America/Santiago" {
+		t.Fatal("fecha DEMO incorrecta")
+	}
+
+	counts := map[string]int{}
+
+	for _, entry := range data.Entries {
+		counts[entry.Label]++
+	}
+
+	expected := map[string]int{
+		"Reserva particular":      2,
+		"Actividad institucional": 1,
+		"Taller deportivo":        1,
+		"No disponible":           1,
+	}
+
+	if len(data.Entries) != 5 {
+		t.Fatalf(
+			"ocupaciones inesperadas: %d",
+			len(data.Entries),
+		)
+	}
+
+	for label, count := range expected {
+		if counts[label] != count {
+			t.Fatalf(
+				"categoria %q: %d, esperado %d",
+				label, counts[label], count,
+			)
+		}
+
+		t.Logf(
+			"DEMO-DISPLAY-CATEGORY-PASS %s=%d",
+			label, count,
+		)
+	}
+
+	found := false
+
+	for _, resource := range data.Resources {
+		if resource.Name == "DEMO Gimnasio Nuevo" {
+			found = true
+		}
+	}
+
+	if !found {
+		t.Fatal("recurso nuevo ausente del catalogo")
+	}
+
+	for _, forbidden := range []string{
+		"demo.individual@example.invalid",
+		"Participante ficticio DEMO",
+		"Mantencion sintetica DEMO",
+		"Clase de Educacion Fisica DEMO",
+		"Taller Deportivo DEMO",
+		`"userId"`,
+		`"reservationId"`,
+		`"joinCode"`,
+		`"userEmail"`,
+	} {
+		if strings.Contains(string(body), forbidden) {
+			t.Fatalf("campo privado expuesto: %q", forbidden)
+		}
+	}
+
+	if response.Header.Get("Cache-Control") != "no-store" {
+		t.Fatal("politica de cache incorrecta")
+	}
+
+	t.Logf("DEMO-SCHEDULE-DATE: %s", date)
+	t.Logf("DEMO-CATALOG-RESOURCES: %d", len(data.Resources))
+	t.Log("DEMO-PUBLIC-SCHEDULE-PASS")
+}
